@@ -1,0 +1,134 @@
+{
+  "ticker": "4062.T",
+  "company_name_ja": "イビデン株式会社",
+  "company_name_en": "Ibiden Co., Ltd.",
+  "company_name_zh": "伊比登 / Ibiden",
+  "exchange": "TSE Prime",
+  "sector": "电气机器 / 半导体封装基板",
+  "as_of_date": "2026-12-24",
+  "currency": "JPY",
+  "unit_financials": "billion_jpy",
+  "market_reference": {
+    "reference_price_jpy": 6000.0,
+    "market_cap_billion_jpy": 3440.0,
+    "implied_shares_million": 573.333,
+    "shares_note": "由参考总市值 3.44 万亿日元 / 参考股价 6,000 日元推算，正式股本请以东证 TDnet 最新披露为准。"
+  },
+  "stock_splits": [
+    {
+      "date": "2026-01",
+      "ratio": "2:1",
+      "note": "1 拆 2 股票分割（需在行情网站核对是否完成前复权）"
+    },
+    {
+      "date": "2026-10",
+      "ratio": "2:1",
+      "note": "1 拆 2 股票分割（部分海外平台 52 周高点与目标价可能存在口径混杂）"
+    }
+  ],
+  "financials": {
+    "fy2025_actual": {
+      "label": "FY2025 实绩 (截至2026.03)",
+      "revenue": 416.2,
+      "revenue_yoy_pct": 12.7,
+      "operating_profit": 62.0,
+      "op_yoy_pct": 30.3,
+      "opm_pct": 14.9,
+      "ordinary_profit": null,
+      "net_profit": null
+    },
+    "fy2026_h1_actual": {
+      "label": "FY2026 H1 实绩 (2026.04-09)",
+      "revenue": 262.55,
+      "revenue_yoy_pct": 34.3,
+      "operating_profit": 60.12,
+      "op_yoy_pct": 84.6,
+      "opm_pct": 22.9,
+      "ordinary_profit": 61.0,
+      "ordinary_yoy_pct": 88.9,
+      "net_profit": 38.57,
+      "net_yoy_pct": 74.8,
+      "operating_cash_flow": 193.2,
+      "prior_year_ocf": 36.7,
+      "total_assets_min": 1050.0,
+      "equity_ratio_pct_min": 54.0,
+      "interim_dividend_jpy": 10.0
+    },
+    "fy2026_guidance": {
+      "label": "FY2026E 全年指引 (上调后)",
+      "revenue": 565.0,
+      "revenue_yoy_pct": 35.8,
+      "operating_profit": 133.0,
+      "op_yoy_pct": 114.5,
+      "opm_pct": 23.5,
+      "net_profit": 89.0,
+      "full_year_dividend_jpy": 20.0
+    },
+    "fy2030_target": {
+      "label": "FY2030 中期经营目标",
+      "revenue": 1000.0,
+      "operating_profit": 300.0,
+      "opm_pct": 30.0
+    }
+  },
+  "segments_fy2026_h1": [
+    {
+      "name": "电子事业 (Electronics)",
+      "revenue": 172.5,
+      "revenue_yoy_pct": 52.0,
+      "operating_profit": 50.0,
+      "op_yoy_pct": 96.7,
+      "opm_pct": 29.0,
+      "note": "AI GPU/ASIC 与通用服务器高性能 IC 封装基板；H2 预计逼近 30% OPM"
+    },
+    {
+      "name": "陶瓷事业 (Ceramics)",
+      "revenue": 46.2,
+      "revenue_yoy_pct": 16.3,
+      "operating_profit": 5.4,
+      "op_yoy_pct": 40.4,
+      "opm_pct": 11.7,
+      "note": "商用车 DPF、AFP 触媒载体保持材及特殊炭素石墨制品"
+    },
+    {
+      "name": "其他事业 (Others)",
+      "revenue": 43.8,
+      "revenue_yoy_pct": null,
+      "operating_profit": null,
+      "op_yoy_pct": null,
+      "opm_pct": null,
+      "note": "工程服务、建材与周边配套业务"
+    }
+  ],
+  "capex_plan": [
+    {
+      "period": "FY2026 规划",
+      "amount": 210.0,
+      "scope": "全公司年度预算",
+      "milestone": "电子 3 年约 5,000 亿日元计划启动，大野 Cell 8 满载"
+    },
+    {
+      "period": "FY2027 规划",
+      "amount": 350.0,
+      "scope": "全公司年度预算峰值",
+      "milestone": "河间事业场 Cell 6（约 2,200 亿）2027 年度起陆续量产"
+    },
+    {
+      "period": "FY2026-2028 合计",
+      "amount": 500.0,
+      "scope": "电子事业三年投资计划",
+      "milestone": "含河间 Cell 6 与大野 Cell 8 追加（约 1,715 亿）"
+    }
+  ],
+  "valuation_scenarios": {
+    "net_profit_scenarios_billion_jpy": [
+      { "label": "悲观情景 (AI 放缓/折旧挤压)", "value": 75.0 },
+      { "label": "基准情景 (FY2026E 指引)", "value": 89.0 },
+      { "label": "成长情景 (FY2027E 乐观)", "value": 115.0 },
+      { "label": "远期情景 (河间满产爬坡)", "value": 150.0 }
+    ],
+    "pe_multiples": [25, 30, 35, 40, 45],
+    "depreciation_drag_scenarios_billion_jpy": [0, 20.0, 40.0, 60.0, 80.0],
+    "revenue_scenarios_billion_jpy": [500.0, 565.0, 700.0, 850.0, 1000.0]
+  }
+}

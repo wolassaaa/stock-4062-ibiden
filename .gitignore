@@ -1,0 +1,16 @@
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Excel / Office 临时锁文件
+~$*.xlsx
+~$*.xls
+~$*.docx
+
+# 系统杂项
+.DS_Store
+Thumbs.db
+desktop.ini
