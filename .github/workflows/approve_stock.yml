@@ -1,0 +1,99 @@
+name: Approve & Onboard New Stock
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+jobs:
+  approve:
+    # 严格鉴权：仅允许仓库所有者（wolassaaa）审批上线新股票
+    if: >-
+      github.actor == github.repository_owner &&
+      (
+        (github.event_name == 'issues' && github.event.label.name == 'approved') ||
+        (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/approve'))
+      ) &&
+      startsWith(github.event.issue.title, '[ADD-STOCK]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate and register approved stock
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python scripts/approve_stock.py --title "$ISSUE_TITLE" --body "$ISSUE_BODY"
+
+      - name: Fetch market data for all stocks & benchmarks
+        run: python scripts/fetch_market_data.py
+
+      - name: Rebuild dashboard
+        run: python scripts/build_dashboard.py
+
+      - name: Commit and push changes
+        run: |
+          if [ -n "$(git status --porcelain data/ output/ index.html)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/ output/ index.html
+            git commit -m "feat: approve and onboard stock from issue #${{ github.event.issue.number }}"
+            git push
+          else
+            echo "No changes to commit."
+          fi
+
+      - name: Comment and close issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '✅ 已审核通过并自动抓取行情、重新构建看板！\n\n约 30 秒后刷新在线页面即可切换查看：\nhttps://wolassaaa.github.io/stock-4062-ibiden/'
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed'
+            });
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: approve
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

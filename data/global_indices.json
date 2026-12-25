@@ -1,0 +1,69 @@
+{
+  "fetched_at": "2026-12-25T14:22:24+09:00",
+  "indices": [
+    {
+      "ticker": "^N225",
+      "short_name": "日经225",
+      "price": 60294.73,
+      "day_chg_pct": -0.53,
+      "return_1y_pct": 18.61,
+      "date": "2026-12-25"
+    },
+    {
+      "ticker": "^SOX",
+      "short_name": "费城半导体",
+      "price": 9743.25,
+      "day_chg_pct": -0.9,
+      "return_1y_pct": 35.24,
+      "date": "2026-12-24"
+    },
+    {
+      "ticker": "^GSPC",
+      "short_name": "标普500",
+      "price": 7430.93,
+      "day_chg_pct": 0.71,
+      "return_1y_pct": 7.2,
+      "date": "2026-12-24"
+    },
+    {
+      "ticker": "^IXIC",
+      "short_name": "纳斯达克",
+      "price": 25187.15,
+      "day_chg_pct": 0.63,
+      "return_1y_pct": 6.67,
+      "date": "2026-12-24"
+    },
+    {
+      "ticker": "^HSI",
+      "short_name": "恒生指数",
+      "price": 22697.41,
+      "day_chg_pct": 0.46,
+      "return_1y_pct": -10.88,
+      "date": "2026-12-24"
+    },
+    {
+      "ticker": "3033.HK",
+      "short_name": "恒生科技",
+      "price": 3.522,
+      "day_chg_pct": 0.97,
+      "return_1y_pct": -34.6,
+      "date": "2026-12-23"
+    },
+    {
+      "ticker": "000001.SS",
+      "short_name": "上证指数",
+      "price": 3566.03,
+      "day_chg_pct": -0.49,
+      "return_1y_pct": -8.31,
+      "date": "2026-12-25"
+    },
+    {
+      "ticker": "510300.SS",
+      "short_name": "沪深300",
+      "price": 3.988,
+      "day_chg_pct": -0.37,
+      "return_1y_pct": -12.98,
+      "date": "2026-12-25"
+    }
+  ]
+}

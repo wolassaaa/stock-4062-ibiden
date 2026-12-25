@@ -1,32 +1,77 @@
 {
-  "title": "多股票深度投研看板",
+  "title": "全球多市场投研终端",
   "default_ticker": "4062.T",
-  "benchmarks": [
-    {
-      "ticker": "^N225",
-      "short_name": "日经225",
-      "label": "日经 225 (^N225)",
-      "color": "#64748B"
+  "markets": {
+    "JP": {
+      "label": "日股",
+      "flag": "🇯🇵",
+      "currency": "JPY",
+      "symbol": "¥",
+      "suffix_hint": "如 4062 或 8035.T（纯数字自动补 .T）",
+      "benchmarks": [
+        { "ticker": "^N225", "short_name": "日经225", "color": "#94A3B8" },
+        { "ticker": "^SOX", "short_name": "费城半导体", "color": "#F0B90B" }
+      ]
     },
-    {
-      "ticker": "^SOX",
-      "short_name": "费城半导体",
-      "label": "费城半导体 (^SOX)",
-      "color": "#D97706"
+    "US": {
+      "label": "美股",
+      "flag": "🇺🇸",
+      "currency": "USD",
+      "symbol": "$",
+      "suffix_hint": "如 NVDA、AAPL、MSFT、TSM",
+      "benchmarks": [
+        { "ticker": "^GSPC", "short_name": "标普500", "color": "#94A3B8" },
+        { "ticker": "^IXIC", "short_name": "纳斯达克", "color": "#F0B90B" }
+      ]
+    },
+    "HK": {
+      "label": "港股",
+      "flag": "🇭🇰",
+      "currency": "HKD",
+      "symbol": "HK$",
+      "suffix_hint": "如 0700 或 0700.HK（纯数字自动补零和 .HK）",
+      "benchmarks": [
+        { "ticker": "^HSI", "short_name": "恒生指数", "color": "#94A3B8" },
+        { "ticker": "3033.HK", "short_name": "恒生科技ETF", "color": "#F0B90B" }
+      ]
+    },
+    "CN": {
+      "label": "大A",
+      "flag": "🇨🇳",
+      "currency": "CNY",
+      "symbol": "¥",
+      "suffix_hint": "如 600519 或 300750（6/9自动补.SS，0/3自动补.SZ）",
+      "benchmarks": [
+        { "ticker": "000001.SS", "short_name": "上证指数", "color": "#94A3B8" },
+        { "ticker": "510300.SS", "short_name": "沪深300ETF", "color": "#F0B90B" }
+      ]
     }
+  },
+  "ticker_tape": [
+    { "ticker": "^N225", "short_name": "日经225" },
+    { "ticker": "^SOX", "short_name": "费城半导体" },
+    { "ticker": "^GSPC", "short_name": "标普500" },
+    { "ticker": "^IXIC", "short_name": "纳斯达克" },
+    { "ticker": "^HSI", "short_name": "恒生指数" },
+    { "ticker": "3033.HK", "short_name": "恒生科技" },
+    { "ticker": "000001.SS", "short_name": "上证指数" },
+    { "ticker": "510300.SS", "short_name": "沪深300" }
   ],
   "stocks": [
     {
       "ticker": "4062.T",
+      "slug": "4062_T",
+      "market": "JP",
       "short_name": "イビデン",
       "name_zh": "伊比登 / Ibiden",
-      "market": "TSE Prime",
-      "tag": "AI 封装基板",
+      "sector": "AI 先进封装基板",
+      "exchange": "TSE Prime",
+      "summary": "日股唯一大市值纯正 ABF 封装基板龙头（新光电气已私有化退市），FY26 H1 业绩创历史新高；关注巨额 Capex 折旧与高估值波动。",
       "fundamentals_file": "data/fundamentals.json",
-      "market_meta_file": "data/market_meta.json",
-      "chart_series_file": "data/chart_series.json",
+      "series_file": "data/stocks/4062_T_series.json",
       "report_pdf": "./reports/4062_Ibiden_深度拆解报告_202612.pdf",
       "excel_model": "./output/4062_valuation_model.xlsx",
+      "has_deep_report": true,
       "active": true
     }
   ]
