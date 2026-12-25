@@ -1,12 +1,12 @@
 {
-  "fetched_at": "2026-12-25T05:25:36+00:00",
+  "fetched_at": "2026-12-25T14:38:45+00:00",
   "indices": [
     {
       "ticker": "^N225",
       "short_name": "日经225",
-      "price": 60280.89,
-      "day_chg_pct": -0.55,
-      "return_1y_pct": 18.58,
+      "price": 60245.04,
+      "day_chg_pct": -0.61,
+      "return_1y_pct": 18.51,
       "date": "2026-12-25"
     },
     {
@@ -44,25 +44,25 @@
     {
       "ticker": "3033.HK",
       "short_name": "恒生科技",
-      "price": 3.522,
-      "day_chg_pct": 0.97,
-      "return_1y_pct": -34.6,
-      "date": "2026-12-23"
+      "price": 3.546,
+      "day_chg_pct": 0.68,
+      "return_1y_pct": -32.97,
+      "date": "2026-12-24"
     },
     {
       "ticker": "000001.SS",
       "short_name": "上证指数",
-      "price": 3567.56,
-      "day_chg_pct": -0.45,
-      "return_1y_pct": -8.27,
+      "price": 3557.74,
+      "day_chg_pct": -0.72,
+      "return_1y_pct": -8.53,
       "date": "2026-12-25"
     },
     {
       "ticker": "510300.SS",
       "short_name": "沪深300",
-      "price": 3.988,
-      "day_chg_pct": -0.37,
-      "return_1y_pct": -12.98,
+      "price": 3.978,
+      "day_chg_pct": -0.7,
+      "return_1y_pct": -12.57,
       "date": "2026-12-25"
     }
   ]
