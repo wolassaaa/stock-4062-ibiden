@@ -1,6 +1,8 @@
-name: Update 4062.T Market Data & Models
+name: Update & Deploy 4062.T Dashboard
 
 on:
+  push:
+    branches: [main]
   schedule:
     # UTC 07:00 = 东京时间 JST 16:00（东证 15:30 收盘后 30 分钟）
     - cron: '0 7 * * 1-5'
@@ -8,9 +10,15 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
-  update:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -36,12 +44,31 @@ jobs:
 
       - name: Commit and push updated data & outputs
         run: |
-          if [ -n "$(git status --porcelain data/ output/)" ]; then
+          if [ -n "$(git status --porcelain data/ output/ index.html)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/ output/
+            git add data/ output/ index.html
             git commit -m "chore: auto-update 4062.T data, excel model and dashboard ($(date -u +'%Y-%m-%d'))"
             git push
           else
-            echo "No changes in data/ or output/."
+            echo "No changes in data/, output/, or index.html."
           fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

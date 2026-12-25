@@ -16,6 +16,7 @@ FUNDAMENTALS_PATH = DATA_DIR / "fundamentals.json"
 META_JSON_PATH = DATA_DIR / "market_meta.json"
 HISTORY_CSV_PATH = DATA_DIR / "market_history.csv"
 DASHBOARD_PATH = OUTPUT_DIR / "4062_dashboard.html"
+INDEX_HTML_PATH = ROOT / "index.html"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -240,6 +241,44 @@ def main() -> None:
   .badge-amber {{ background: #FEF3C7; color: #92400E; }}
   .badge-red {{ background: #FEE2E2; color: #991B1B; }}
   .badge-blue {{ background: #DBEAFE; color: #1E40AF; }}
+  .header-right {{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }}
+  .nav-actions {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }}
+  .nav-btn {{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #F8FAFC;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }}
+  .nav-btn:hover {{
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.5);
+  }}
+  .nav-btn-amber {{
+    background: rgba(217, 119, 6, 0.9);
+    border-color: #F59E0B;
+    color: #FFFFFF;
+  }}
+  .nav-btn-amber:hover {{
+    background: #B45309;
+  }}
   .container {{ max-width: 1180px; margin: 18px auto 32px; padding: 0 18px; }}
   .kpi-grid {{
     display: grid;
@@ -343,7 +382,14 @@ def main() -> None:
     <h1>4062.T · イビデン（Ibiden）交互式投研看板</h1>
     <p>东证 Prime ｜ AI 先进封装基板（ABF 载板）核心龙头 ｜ 离线自包含版（零外部 CDN）</p>
   </div>
-  <div>{source_badge}</div>
+  <div class="header-right">
+    <div>{source_badge}</div>
+    <div class="nav-actions">
+      <a class="nav-btn nav-btn-amber" href="./reports/4062_Ibiden_深度拆解报告_202612.pdf" target="_blank" rel="noopener">📄 查看/下载 PDF 深度报告</a>
+      <a class="nav-btn" href="./output/4062_valuation_model.xlsx" download>📊 下载 Excel 估值模型</a>
+      <a class="nav-btn" href="https://github.com/wolassaaa/stock-4062-ibiden" target="_blank" rel="noopener">📁 GitHub 投研文档库</a>
+    </div>
+  </div>
 </header>
 
 <div class="container">
@@ -521,7 +567,8 @@ def main() -> None:
 </html>
 """
     DASHBOARD_PATH.write_text(page, encoding="utf-8")
-    print(f"[OK] 已生成离线交互式看板: {DASHBOARD_PATH} ({len(page)} 字节)")
+    INDEX_HTML_PATH.write_text(page, encoding="utf-8")
+    print(f"[OK] 已生成离线交互式看板: {DASHBOARD_PATH} 与 {INDEX_HTML_PATH} ({len(page)} 字节)")
 
 
 if __name__ == "__main__":
