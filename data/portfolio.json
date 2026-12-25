@@ -1,0 +1,33 @@
+{
+  "title": "多股票深度投研看板",
+  "default_ticker": "4062.T",
+  "benchmarks": [
+    {
+      "ticker": "^N225",
+      "short_name": "日经225",
+      "label": "日经 225 (^N225)",
+      "color": "#64748B"
+    },
+    {
+      "ticker": "^SOX",
+      "short_name": "费城半导体",
+      "label": "费城半导体 (^SOX)",
+      "color": "#D97706"
+    }
+  ],
+  "stocks": [
+    {
+      "ticker": "4062.T",
+      "short_name": "イビデン",
+      "name_zh": "伊比登 / Ibiden",
+      "market": "TSE Prime",
+      "tag": "AI 封装基板",
+      "fundamentals_file": "data/fundamentals.json",
+      "market_meta_file": "data/market_meta.json",
+      "chart_series_file": "data/chart_series.json",
+      "report_pdf": "./reports/4062_Ibiden_深度拆解报告_202612.pdf",
+      "excel_model": "./output/4062_valuation_model.xlsx",
+      "active": true
+    }
+  ]
+}

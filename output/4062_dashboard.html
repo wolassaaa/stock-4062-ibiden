@@ -3,12 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>4062.T イビデン 交互式投研看板</title>
+<title>4062.T イビデン · 专业投研看板（支持简洁 / 详细切换 & 指数对比）</title>
 <style>
   :root {
     --navy: #0F2942;
+    --navy-dark: #091B2D;
     --blue: #1E6091;
     --amber: #D97706;
+    --green: #059669;
+    --red: #DC2626;
     --bg: #F1F5F9;
     --card: #FFFFFF;
     --border: #CBD5E1;
@@ -18,244 +21,548 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
   }
-  header {
-    background: linear-gradient(135deg, #091B2D 0%, #0F2942 60%, #1E6091 100%);
+  /* 简洁 / 详细 一键切换核心规则 */
+  body[data-mode="simple"] .detail-only { display: none !important; }
+  body[data-mode="detailed"] .simple-hint { display: none !important; }
+
+  /* 顶部粘性导航栏 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 62%, var(--blue) 100%);
     color: #fff;
-    padding: 20px 28px;
+    padding: 10px 20px;
+    box-shadow: 0 2px 10px rgba(9, 27, 45, 0.28);
+  }
+  .topbar-inner {
+    max-width: 1260px;
+    margin: 0 auto;
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .stock-bar {
+    display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px;
   }
-  header h1 { margin: 0; font-size: 20px; }
-  header p { margin: 4px 0 0 0; font-size: 12.5px; color: #CBD5E1; }
-  .badge {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
+  .brand-mark {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #93C5FD;
+    margin-right: 4px;
+  }
+  .stock-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #E2E8F0;
+  }
+  .stock-tab.active {
+    background: rgba(255,255,255,0.96);
+    color: var(--navy);
+    border-color: #fff;
     font-weight: 700;
   }
-  .badge-green { background: #DCFCE7; color: #166534; }
-  .badge-amber { background: #FEF3C7; color: #92400E; }
-  .badge-red { background: #FEE2E2; color: #991B1B; }
-  .badge-blue { background: #DBEAFE; color: #1E40AF; }
-  .header-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
+  .stock-tab-add {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: transparent;
+    border: 1px dashed rgba(255,255,255,0.45);
+    color: #CBD5E1;
+    cursor: pointer;
+    font-family: inherit;
   }
-  .nav-actions {
+  .stock-tab-add:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+  .topbar-controls {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    justify-content: flex-end;
+  }
+  /* 一键切换分段开关 */
+  .mode-switch {
+    display: inline-flex;
+    background: rgba(9, 27, 45, 0.55);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: #CBD5E1;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .mode-btn.active {
+    background: #F59E0B;
+    color: #091B2D;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.22);
   }
   .nav-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 5px 11px;
+    padding: 5px 10px;
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
     color: #F8FAFC;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    transition: background 0.15s ease, border-color 0.15s ease;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
   }
-  .nav-btn:hover {
-    background: rgba(255, 255, 255, 0.24);
-    border-color: rgba(255, 255, 255, 0.5);
+  .nav-btn:hover { background: rgba(255,255,255,0.24); }
+
+  /* 主容器 */
+  .container { max-width: 1260px; margin: 16px auto 34px; padding: 0 18px; }
+
+  .hero-strip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--amber);
+    border-radius: 8px;
+    padding: 13px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
   }
-  .nav-btn-amber {
-    background: rgba(217, 119, 6, 0.9);
-    border-color: #F59E0B;
-    color: #FFFFFF;
+  .hero-title { font-size: 18px; font-weight: 800; color: var(--navy); margin: 0; }
+  .hero-sub { font-size: 12.5px; color: #475569; margin: 3px 0 0; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
   }
-  .nav-btn-amber:hover {
-    background: #B45309;
+  .badge-green { background: #DCFCE7; color: #166534; }
+  .badge-amber { background: #FEF3C7; color: #92400E; }
+  .badge-blue { background: #DBEAFE; color: #1E40AF; }
+  .badge-red { background: #FEE2E2; color: #991B1B; }
+
+  /* 多股票扩展提示抽屉 */
+  .drawer {
+    display: none;
+    background: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
   }
-  .container { max-width: 1180px; margin: 18px auto 32px; padding: 0 18px; }
+  .drawer.open { display: block; }
+
+  /* KPI 网格 */
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(150px, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 11px;
+    margin-bottom: 14px;
   }
-  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
   .kpi {
     background: var(--card);
     border: 1px solid var(--border);
     border-top: 3px solid var(--blue);
     border-radius: 8px;
-    padding: 12px 14px;
+    padding: 11px 13px;
   }
   .kpi.amber { border-top-color: var(--amber); }
   .kpi.navy { border-top-color: var(--navy); }
   .kpi-label { font-size: 11.5px; color: var(--muted); }
-  .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+  .kpi-val { font-size: 19.5px; font-weight: 800; color: var(--navy); margin-top: 2px; display: flex; align-items: baseline; gap: 6px; }
   .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .kpi-pill { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+  .pill-up { background: #DCFCE7; color: #166534; }
+  .pill-down { background: #FEE2E2; color: #991B1B; }
+
+  /* 卡片 */
   .card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 16px 18px;
-    margin-bottom: 16px;
+    padding: 15px 18px;
+    margin-bottom: 15px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
   }
   .card h2 {
-    margin: 0 0 10px 0;
+    margin: 0;
     font-size: 15px;
     color: var(--navy);
     border-left: 4px solid var(--amber);
     padding-left: 9px;
   }
-  .sim-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-  @media (max-width: 850px) { .sim-grid { grid-template-columns: 1fr; } }
-  .slider-row { margin-bottom: 14px; }
-  .slider-row label {
+
+  /* 图表工具栏 */
+  .chart-toolbar {
     display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  .slider-row input[type=range] { width: 100%; accent-color: var(--blue); cursor: pointer; }
-  .result-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .res-box {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+  .seg-group {
+    display: inline-flex;
+    background: #F1F5F9;
+    border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 10px 12px;
+    padding: 2px;
   }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 11.8px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .seg-btn.active { background: var(--navy); color: #fff; }
+  .ma-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    user-select: none;
+  }
+  .swatch { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 330px;
+  }
+  canvas#marketChart {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+    background: rgba(9, 27, 45, 0.94);
+    color: #F8FAFC;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 8px 11px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    min-width: 195px;
+    z-index: 20;
+  }
+  .tt-row { display: flex; justify-content: space-between; gap: 12px; }
+  .tt-date { font-weight: 700; color: #FCD34D; border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 2px; margin-bottom: 3px; }
+  .chart-legend-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 11.5px;
+    color: #475569;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #E2E8F0;
+  }
+
+  /* 量化风控指标条（详细模式） */
+  .quant-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(120px, 1fr));
+    gap: 9px;
+    margin-bottom: 15px;
+  }
+  @media (max-width: 960px) { .quant-grid { grid-template-columns: repeat(3, 1fr); } }
+  .q-tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy);
+    border-radius: 6px;
+    padding: 9px 11px;
+  }
+  .q-label { font-size: 11px; color: var(--muted); }
+  .q-val { font-size: 16.5px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .q-sub { font-size: 10.5px; color: var(--muted); }
+
+  /* 模拟器 */
+  .sim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .sim-grid { grid-template-columns: 1fr; } }
+  .slider-row { margin-bottom: 13px; }
+  .slider-row label { display: flex; justify-content: space-between; font-size: 12.8px; font-weight: 700; margin-bottom: 3px; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .res-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 9px 12px; }
   .res-label { font-size: 11px; color: var(--muted); }
-  .res-val { font-size: 19px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .res-val { font-size: 18px; font-weight: 800; color: var(--navy); margin-top: 2px; }
   .advice-box {
     grid-column: 1 / -1;
-    padding: 10px 14px;
+    padding: 9px 13px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
   }
+
+  /* 财务 & 专业表格 */
+  .table-wrap { overflow-x: auto; }
+  table.fin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+    margin-top: 4px;
+  }
+  table.fin-table th {
+    background: var(--navy);
+    color: #fff;
+    padding: 7px 8px;
+    text-align: left;
+    border: 1px solid var(--navy);
+    white-space: nowrap;
+  }
+  table.fin-table th.num, table.fin-table td.num { text-align: right; }
+  table.fin-table th.ctr, table.fin-table td.ctr { text-align: center; }
+  table.fin-table td {
+    padding: 6.5px 8px;
+    border: 1px solid #E2E8F0;
+    vertical-align: top;
+  }
+  table.fin-table tbody tr:nth-child(even) { background: #F8FAFC; }
+  table.fin-table tbody tr.row-highlight { background: #EFF6FF !important; }
+  .cell-sub { font-size: 10.5px; color: #64748B; font-weight: 400; }
+  .cell-green { background: #DCFCE7 !important; color: #166534; font-weight: 700; }
+  .cell-amber { background: #FEF3C7 !important; color: #92400E; font-weight: 700; }
+  .cell-red { background: #FEE2E2 !important; color: #991B1B; font-weight: 700; }
+  .cell-blue { background: #DBEAFE !important; color: #1E3A8A; font-weight: 700; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
   .alert {
     background: #FEF2F2;
     border: 1px solid #FECACA;
     border-left: 4px solid #DC2626;
     border-radius: 6px;
-    padding: 10px 14px;
-    font-size: 12.5px;
+    padding: 9px 13px;
+    font-size: 12.2px;
     color: #7F1D1D;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 850px) { .two-col { grid-template-columns: 1fr; } }
-  ul.checklist { list-style: none; padding: 0; margin: 0; font-size: 13px; }
-  ul.checklist li {
-    padding: 6px 0;
-    border-bottom: 1px dashed #E2E8F0;
+  .simple-hint {
+    background: #EFF6FF;
+    border: 1px dashed #60A5FA;
+    border-radius: 8px;
+    padding: 11px 16px;
+    margin-bottom: 14px;
     display: flex;
-    align-items: flex-start;
-    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.8px;
+    color: #1E3A8A;
   }
-  ul.checklist input { margin-top: 4px; accent-color: var(--navy); }
+  .btn-expand {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  ul.checklist { list-style: none; padding: 0; margin: 0; font-size: 12.6px; }
+  ul.checklist li { padding: 6px 0; border-bottom: 1px dashed #E2E8F0; display: flex; gap: 8px; }
+  ul.checklist input { margin-top: 3px; accent-color: var(--navy); }
   footer { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 18px; }
 </style>
 </head>
-<body>
-<header>
-  <div>
-    <h1>4062.T · イビデン（Ibiden）交互式投研看板</h1>
-    <p>东证 Prime ｜ AI 先进封装基板（ABF 载板）核心龙头 ｜ 离线自包含版（零外部 CDN）</p>
-  </div>
-  <div class="header-right">
-    <div><span class="badge badge-green">实时前复权行情 · 2026-12-25</span></div>
-    <div class="nav-actions">
-      <a class="nav-btn nav-btn-amber" href="./reports/4062_Ibiden_深度拆解报告_202612.pdf" target="_blank" rel="noopener">📄 查看/下载 PDF 深度报告</a>
-      <a class="nav-btn" href="./output/4062_valuation_model.xlsx" download>📊 下载 Excel 估值模型</a>
-      <a class="nav-btn" href="https://github.com/wolassaaa/stock-4062-ibiden" target="_blank" rel="noopener">📁 GitHub 投研文档库</a>
+<body data-mode="simple">
+
+<!-- 顶部粘性导航栏 -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="stock-bar">
+      <span class="brand-mark">EQUITY DESK</span>
+      <span class="stock-tab active" title="AI 封装基板"><strong>4062.T</strong> イビデン</span><button type="button" class="stock-tab-add" id="addStockBtn">+ 扩展新股票</button>
+    </div>
+    <div class="topbar-controls">
+      <div class="mode-switch" role="group" aria-label="视图切换">
+        <button type="button" class="mode-btn active" data-set-mode="simple">简洁速览</button>
+        <button type="button" class="mode-btn" data-set-mode="detailed">详细专业</button>
+      </div>
+      <a class="nav-btn" href="./reports/4062_Ibiden_深度拆解报告_202612.pdf" target="_blank" rel="noopener">📄 PDF</a>
+      <a class="nav-btn" href="./output/4062_valuation_model.xlsx" download>📊 Excel</a>
+      <a class="nav-btn" href="https://github.com/wolassaaa/stock-4062-ibiden" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
-</header>
+</nav>
 
 <div class="container">
-  <div class="alert">
-    <strong>⚠️ 拆股口径提醒：</strong>公司在 <strong>2026 年 1 月</strong> 与 <strong>2026 年 10 月</strong> 实施 1 拆 2 股票分割。跨平台对比 52 周高点与券商目标价前，务必确认是否已完成前复权；建议以“总市值 ÷ 净利润”作为第一估值锚点。
+  <!-- 多股票扩展指南抽屉 -->
+  <div class="drawer" id="addStockDrawer">
+    <strong>多股票扩展架构已就绪：</strong>当前顶部切换栏读取 <code>data/portfolio.json</code>。后续研究新股票（如日股 <code>6857.T</code> 爱德万、<code>8035.T</code> 东京电子、台股 <code>3037.TW</code> 欣兴等）时，只需在 <code>data/portfolio.json</code> 追加对应标的及基准指数配置，即可自动生成多标的切换页面与统一对比口径。
   </div>
 
+  <!-- 标题与核心结论 -->
+  <div class="hero-strip">
+    <div>
+      <h1 class="hero-title">4062.T イビデン（Ibiden）· AI 先进封装基板核心龙头</h1>
+      <p class="hero-sub">核心判断：日股唯一大市值纯正 ABF 载板龙头（新光电气已私有化退市），FY26 H1 创历史新高；关注巨额 Capex 折旧与高估值波动，宜跟踪回撤赔率而非盲目追高。</p>
+    </div>
+    <div><span class="badge badge-green">前复权实时数据 · 2026-12-25</span></div>
+  </div>
+
+  <!-- 5 个核心 KPI（简洁 & 详细共有） -->
   <div class="kpi-grid">
     <div class="kpi navy">
-      <div class="kpi-label">最新 / 参考股价</div>
-      <div class="kpi-val">¥5,463</div>
-      <div class="kpi-sub">日期：2026-12-25</div>
+      <div class="kpi-label">最新 / 参考价（前复权）</div>
+      <div class="kpi-val">¥5,492 <span class="kpi-pill pill-down">-2.35%</span></div>
+      <div class="kpi-sub">52W: ¥2781.2 – ¥13200.66</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">隐含总市值</div>
-      <div class="kpi-val">¥3.13 万亿</div>
+      <div class="kpi-val">¥3.15 万亿</div>
       <div class="kpi-sub">推算股本约 573.3M 股</div>
     </div>
     <div class="kpi amber">
       <div class="kpi-label">FY2026E Forward PE</div>
-      <div class="kpi-val">35.2x</div>
+      <div class="kpi-val">35.4x</div>
       <div class="kpi-sub">指引净利润 ¥890 亿</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">电子分部 H1 OPM</div>
       <div class="kpi-val">29.0%</div>
-      <div class="kpi-sub">营收 +52% / 营利 +96.7%</div>
+      <div class="kpi-sub">营收 +52.0% / 营利 +96.7%</div>
     </div>
     <div class="kpi amber">
-      <div class="kpi-label">FY26–27 Capex 预算</div>
-      <div class="kpi-val">¥5,600 亿</div>
-      <div class="kpi-sub">FY26 ¥2,100亿 + FY27 ¥3,500亿</div>
+      <div class="kpi-label">1Y 相对日经225 Alpha</div>
+      <div class="kpi-val">+54.1%</div>
+      <div class="kpi-sub">4062: +72.7% vs N225: +18.6%</div>
     </div>
   </div>
 
+  <!-- 专业金融交互主图（简洁 & 详细共有） -->
   <div class="card">
-    <h2>4062.T 近两年每日走势（前复权 adj_close，共 486 个交易日）</h2>
-    
-        <svg viewBox="0 0 760 230" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">
-          <defs>
-            <linearGradient id="priceGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#1E6091" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="#1E6091" stop-opacity="0.02"/>
-            </linearGradient>
-          </defs>
-          <line x1="58" y1="200.0" x2="740" y2="200.0" stroke="#E2E8F0" stroke-dasharray="3,3"/><text x="50" y="203.5" font-size="10" fill="#64748B" text-anchor="end">¥739</text><line x1="58" y1="155.5" x2="740" y2="155.5" stroke="#E2E8F0" stroke-dasharray="3,3"/><text x="50" y="159.0" font-size="10" fill="#64748B" text-anchor="end">¥3,855</text><line x1="58" y1="111.0" x2="740" y2="111.0" stroke="#E2E8F0" stroke-dasharray="3,3"/><text x="50" y="114.5" font-size="10" fill="#64748B" text-anchor="end">¥6,970</text><line x1="58" y1="66.5" x2="740" y2="66.5" stroke="#E2E8F0" stroke-dasharray="3,3"/><text x="50" y="70.0" font-size="10" fill="#64748B" text-anchor="end">¥10,085</text><line x1="58" y1="22.0" x2="740" y2="22.0" stroke="#E2E8F0" stroke-dasharray="3,3"/><text x="50" y="25.5" font-size="10" fill="#64748B" text-anchor="end">¥13,201</text>
-          <line x1="402.5" y1="22" x2="402.5" y2="200" stroke="#D97706" stroke-width="1.2" stroke-dasharray="4,3"/><text x="402.5" y="16" font-size="9.5" font-weight="700" fill="#B45309" text-anchor="middle">拆股 2:1</text><line x1="655.6" y1="22" x2="655.6" y2="200" stroke="#D97706" stroke-width="1.2" stroke-dasharray="4,3"/><text x="655.6" y="16" font-size="9.5" font-weight="700" fill="#B45309" text-anchor="middle">拆股 2:1</text>
-          <polygon points="58.0,200.0 58.0,194.7 59.4,194.3 60.8,194.3 62.2,193.7 63.6,193.4 65.0,192.3 66.4,192.9 67.8,193.2 69.2,193.5 70.7,194.5 72.1,194.8 73.5,194.7 74.9,194.8 76.3,193.8 77.7,193.3 79.1,192.7 80.5,192.6 81.9,192.5 83.3,193.6 84.7,194.2 86.1,194.1 87.5,194.3 88.9,194.3 90.3,195.1 91.7,194.7 93.2,197.1 94.6,197.6 96.0,197.4 97.4,197.4 98.8,197.7 100.2,197.1 101.6,197.4 103.0,197.6 104.4,197.7 105.8,197.5 107.2,197.8 108.6,197.0 110.0,197.6 111.4,197.3 112.8,196.5 114.2,196.2 115.7,195.3 117.1,196.0 118.5,195.7 119.9,195.8 121.3,195.8 122.7,195.2 124.1,195.8 125.5,195.8 126.9,195.3 128.3,195.0 129.7,195.1 131.1,194.7 132.5,194.9 133.9,195.5 135.3,195.3 136.7,194.9 138.2,194.8 139.6,195.4 141.0,196.0 142.4,196.4 143.8,196.2 145.2,196.0 146.6,196.5 148.0,197.6 149.4,200.0 150.8,198.6 152.2,199.3 153.6,197.6 155.0,197.8 156.4,197.7 157.8,197.4 159.2,198.1 160.7,197.7 162.1,198.0 163.5,198.3 164.9,198.3 166.3,197.9 167.7,197.1 169.1,196.8 170.5,196.8 171.9,196.5 173.3,196.2 174.7,196.1 176.1,196.4 177.5,195.9 178.9,193.4 180.3,192.9 181.7,193.0 183.2,192.4 184.6,192.4 186.0,192.6 187.4,192.6 188.8,191.9 190.2,192.0 191.6,192.1 193.0,192.1 194.4,191.4 195.8,190.8 197.2,190.0 198.6,189.4 200.0,189.6 201.4,189.4 202.8,189.7 204.2,189.5 205.6,190.0 207.1,189.9 208.5,190.2 209.9,190.2 211.3,189.6 212.7,190.1 214.1,190.1 215.5,189.4 216.9,188.9 218.3,188.5 219.7,188.6 221.1,189.3 222.5,189.9 223.9,189.5 225.3,188.7 226.7,188.3 228.1,187.9 229.6,188.0 231.0,187.9 232.4,188.7 233.8,188.1 235.2,188.0 236.6,187.9 238.0,187.1 239.4,187.7 240.8,188.1 242.2,188.5 243.6,188.6 245.0,187.7 246.4,188.0 247.8,187.9 249.2,188.2 250.6,188.4 252.1,188.8 253.5,188.4 254.9,188.3 256.3,188.0 257.7,188.4 259.1,188.1 260.5,187.6 261.9,188.2 263.3,187.3 264.7,186.1 266.1,186.5 267.5,186.9 268.9,187.1 270.3,186.9 271.7,187.0 273.1,187.0 274.6,186.1 276.0,185.8 277.4,185.7 278.8,186.7 280.2,186.4 281.6,185.5 283.0,184.9 284.4,184.3 285.8,184.5 287.2,184.0 288.6,184.9 290.0,185.7 291.4,185.7 292.8,185.8 294.2,185.8 295.6,185.0 297.1,184.8 298.5,185.0 299.9,182.8 301.3,180.5 302.7,180.8 304.1,180.7 305.5,182.4 306.9,182.3 308.3,180.2 309.7,178.5 311.1,179.2 312.5,178.0 313.9,178.8 315.3,178.2 316.7,178.6 318.1,178.7 319.6,178.0 321.0,177.7 322.4,176.0 323.8,176.2 325.2,175.3 326.6,173.8 328.0,175.1 329.4,175.7 330.8,174.2 332.2,173.3 333.6,174.7 335.0,174.2 336.4,174.9 337.8,174.4 339.2,176.1 340.6,173.1 342.0,171.9 343.5,165.6 344.9,162.2 346.3,162.1 347.7,158.5 349.1,159.4 350.5,162.5 351.9,161.2 353.3,164.9 354.7,164.1 356.1,162.9 357.5,161.8 358.9,162.1 360.3,166.2 361.7,163.3 363.1,167.3 364.5,169.1 366.0,165.9 367.4,170.2 368.8,170.2 370.2,171.7 371.6,169.8 373.0,168.3 374.4,170.2 375.8,170.8 377.2,168.5 378.6,168.2 380.0,165.3 381.4,165.2 382.8,164.5 384.2,165.7 385.6,165.4 387.0,165.1 388.5,168.2 389.9,170.0 391.3,169.0 392.7,170.8 394.1,169.1 395.5,166.9 396.9,165.8 398.3,163.3 399.7,164.5 401.1,163.4 402.5,163.4 403.9,162.6 405.3,159.6 406.7,160.6 408.1,159.1 409.5,161.8 411.0,162.7 412.4,158.8 413.8,157.6 415.2,157.3 416.6,154.8 418.0,154.8 419.4,154.1 420.8,151.3 422.2,149.7 423.6,151.6 425.0,154.1 426.4,153.6 427.8,151.8 429.2,151.7 430.6,151.9 432.0,155.5 433.5,150.8 434.9,159.3 436.3,159.9 437.7,160.1 439.1,155.0 440.5,154.2 441.9,150.0 443.3,149.0 444.7,148.0 446.1,146.8 447.5,144.1 448.9,141.9 450.3,145.3 451.7,140.2 453.1,141.8 454.5,144.3 456.0,142.6 457.4,143.8 458.8,149.2 460.2,153.9 461.6,152.9 463.0,154.4 464.4,159.0 465.8,154.8 467.2,155.0 468.6,156.0 470.0,154.6 471.4,152.5 472.8,150.0 474.2,150.2 475.6,151.7 477.0,156.9 478.4,154.8 479.9,150.2 481.3,150.3 482.7,151.7 484.1,155.1 485.5,158.0 486.9,153.0 488.3,155.1 489.7,152.0 491.1,149.5 492.5,148.4 493.9,140.7 495.3,140.6 496.7,140.0 498.1,143.6 499.5,139.8 500.9,143.6 502.4,142.3 503.8,144.7 505.2,142.2 506.6,135.2 508.0,130.6 509.4,131.1 510.8,121.1 512.2,120.2 513.6,120.9 515.0,114.4 516.4,115.1 517.8,93.7 519.2,99.8 520.6,98.9 522.0,92.5 523.4,88.8 524.9,89.5 526.3,98.8 527.7,99.0 529.1,101.2 530.5,99.0 531.9,83.0 533.3,73.2 534.7,61.2 536.1,61.0 537.5,64.8 538.9,69.7 540.3,46.4 541.7,55.0 543.1,59.7 544.5,54.0 545.9,66.7 547.4,76.7 548.8,88.8 550.2,77.9 551.6,86.4 553.0,80.6 554.4,74.2 555.8,48.2 557.2,50.4 558.6,39.3 560.0,27.1 561.4,35.3 562.8,22.0 564.2,36.6 565.6,33.7 567.0,22.4 568.4,39.3 569.9,41.4 571.3,40.6 572.7,26.6 574.1,43.4 575.5,44.0 576.9,57.9 578.3,68.6 579.7,74.3 581.1,71.3 582.5,65.7 583.9,77.2 585.3,82.3 586.7,72.6 588.1,86.4 589.5,98.6 590.9,86.3 592.4,80.3 593.8,81.6 595.2,86.6 596.6,91.4 598.0,104.6 599.4,114.4 600.8,113.2 602.2,91.8 603.6,99.7 605.0,94.0 606.4,65.5 607.8,74.9 609.2,74.2 610.6,68.7 612.0,64.4 613.4,56.7 614.8,62.2 616.3,56.6 617.7,61.6 619.1,69.9 620.5,73.9 621.9,73.6 623.3,76.4 624.7,68.0 626.1,67.3 627.5,64.0 628.9,66.6 630.3,64.6 631.7,64.0 633.1,66.4 634.5,69.8 635.9,64.5 637.3,52.1 638.8,62.1 640.2,57.7 641.6,63.0 643.0,71.0 644.4,74.0 645.8,74.2 647.2,75.3 648.6,78.7 650.0,71.0 651.4,50.7 652.8,44.0 654.2,51.4 655.6,53.1 657.0,53.0 658.4,39.2 659.8,37.7 661.3,35.4 662.7,33.4 664.1,35.3 665.5,41.9 666.9,46.1 668.3,58.9 669.7,60.6 671.1,79.0 672.5,71.1 673.9,74.8 675.3,79.6 676.7,74.9 678.1,87.7 679.5,89.0 680.9,92.7 682.3,82.7 683.8,72.5 685.2,69.7 686.6,91.2 688.0,95.6 689.4,95.8 690.8,114.5 692.2,122.8 693.6,125.8 695.0,118.9 696.4,111.7 697.8,119.9 699.2,123.6 700.6,130.7 702.0,135.9 703.4,134.9 704.8,135.4 706.3,143.8 707.7,133.8 709.1,146.1 710.5,143.9 711.9,137.4 713.3,130.6 714.7,126.2 716.1,123.6 717.5,117.2 718.9,124.1 720.3,127.6 721.7,126.0 723.1,128.7 724.5,126.7 725.9,133.7 727.3,129.5 728.8,130.7 730.2,133.7 731.6,125.8 733.0,124.5 734.4,125.6 735.8,130.1 737.2,131.5 738.6,130.2 740.0,132.5 740.0,200.0" fill="url(#priceGrad)"/>
-          <polyline fill="none" stroke="#0F2942" stroke-width="2" points="58.0,194.7 59.4,194.3 60.8,194.3 62.2,193.7 63.6,193.4 65.0,192.3 66.4,192.9 67.8,193.2 69.2,193.5 70.7,194.5 72.1,194.8 73.5,194.7 74.9,194.8 76.3,193.8 77.7,193.3 79.1,192.7 80.5,192.6 81.9,192.5 83.3,193.6 84.7,194.2 86.1,194.1 87.5,194.3 88.9,194.3 90.3,195.1 91.7,194.7 93.2,197.1 94.6,197.6 96.0,197.4 97.4,197.4 98.8,197.7 100.2,197.1 101.6,197.4 103.0,197.6 104.4,197.7 105.8,197.5 107.2,197.8 108.6,197.0 110.0,197.6 111.4,197.3 112.8,196.5 114.2,196.2 115.7,195.3 117.1,196.0 118.5,195.7 119.9,195.8 121.3,195.8 122.7,195.2 124.1,195.8 125.5,195.8 126.9,195.3 128.3,195.0 129.7,195.1 131.1,194.7 132.5,194.9 133.9,195.5 135.3,195.3 136.7,194.9 138.2,194.8 139.6,195.4 141.0,196.0 142.4,196.4 143.8,196.2 145.2,196.0 146.6,196.5 148.0,197.6 149.4,200.0 150.8,198.6 152.2,199.3 153.6,197.6 155.0,197.8 156.4,197.7 157.8,197.4 159.2,198.1 160.7,197.7 162.1,198.0 163.5,198.3 164.9,198.3 166.3,197.9 167.7,197.1 169.1,196.8 170.5,196.8 171.9,196.5 173.3,196.2 174.7,196.1 176.1,196.4 177.5,195.9 178.9,193.4 180.3,192.9 181.7,193.0 183.2,192.4 184.6,192.4 186.0,192.6 187.4,192.6 188.8,191.9 190.2,192.0 191.6,192.1 193.0,192.1 194.4,191.4 195.8,190.8 197.2,190.0 198.6,189.4 200.0,189.6 201.4,189.4 202.8,189.7 204.2,189.5 205.6,190.0 207.1,189.9 208.5,190.2 209.9,190.2 211.3,189.6 212.7,190.1 214.1,190.1 215.5,189.4 216.9,188.9 218.3,188.5 219.7,188.6 221.1,189.3 222.5,189.9 223.9,189.5 225.3,188.7 226.7,188.3 228.1,187.9 229.6,188.0 231.0,187.9 232.4,188.7 233.8,188.1 235.2,188.0 236.6,187.9 238.0,187.1 239.4,187.7 240.8,188.1 242.2,188.5 243.6,188.6 245.0,187.7 246.4,188.0 247.8,187.9 249.2,188.2 250.6,188.4 252.1,188.8 253.5,188.4 254.9,188.3 256.3,188.0 257.7,188.4 259.1,188.1 260.5,187.6 261.9,188.2 263.3,187.3 264.7,186.1 266.1,186.5 267.5,186.9 268.9,187.1 270.3,186.9 271.7,187.0 273.1,187.0 274.6,186.1 276.0,185.8 277.4,185.7 278.8,186.7 280.2,186.4 281.6,185.5 283.0,184.9 284.4,184.3 285.8,184.5 287.2,184.0 288.6,184.9 290.0,185.7 291.4,185.7 292.8,185.8 294.2,185.8 295.6,185.0 297.1,184.8 298.5,185.0 299.9,182.8 301.3,180.5 302.7,180.8 304.1,180.7 305.5,182.4 306.9,182.3 308.3,180.2 309.7,178.5 311.1,179.2 312.5,178.0 313.9,178.8 315.3,178.2 316.7,178.6 318.1,178.7 319.6,178.0 321.0,177.7 322.4,176.0 323.8,176.2 325.2,175.3 326.6,173.8 328.0,175.1 329.4,175.7 330.8,174.2 332.2,173.3 333.6,174.7 335.0,174.2 336.4,174.9 337.8,174.4 339.2,176.1 340.6,173.1 342.0,171.9 343.5,165.6 344.9,162.2 346.3,162.1 347.7,158.5 349.1,159.4 350.5,162.5 351.9,161.2 353.3,164.9 354.7,164.1 356.1,162.9 357.5,161.8 358.9,162.1 360.3,166.2 361.7,163.3 363.1,167.3 364.5,169.1 366.0,165.9 367.4,170.2 368.8,170.2 370.2,171.7 371.6,169.8 373.0,168.3 374.4,170.2 375.8,170.8 377.2,168.5 378.6,168.2 380.0,165.3 381.4,165.2 382.8,164.5 384.2,165.7 385.6,165.4 387.0,165.1 388.5,168.2 389.9,170.0 391.3,169.0 392.7,170.8 394.1,169.1 395.5,166.9 396.9,165.8 398.3,163.3 399.7,164.5 401.1,163.4 402.5,163.4 403.9,162.6 405.3,159.6 406.7,160.6 408.1,159.1 409.5,161.8 411.0,162.7 412.4,158.8 413.8,157.6 415.2,157.3 416.6,154.8 418.0,154.8 419.4,154.1 420.8,151.3 422.2,149.7 423.6,151.6 425.0,154.1 426.4,153.6 427.8,151.8 429.2,151.7 430.6,151.9 432.0,155.5 433.5,150.8 434.9,159.3 436.3,159.9 437.7,160.1 439.1,155.0 440.5,154.2 441.9,150.0 443.3,149.0 444.7,148.0 446.1,146.8 447.5,144.1 448.9,141.9 450.3,145.3 451.7,140.2 453.1,141.8 454.5,144.3 456.0,142.6 457.4,143.8 458.8,149.2 460.2,153.9 461.6,152.9 463.0,154.4 464.4,159.0 465.8,154.8 467.2,155.0 468.6,156.0 470.0,154.6 471.4,152.5 472.8,150.0 474.2,150.2 475.6,151.7 477.0,156.9 478.4,154.8 479.9,150.2 481.3,150.3 482.7,151.7 484.1,155.1 485.5,158.0 486.9,153.0 488.3,155.1 489.7,152.0 491.1,149.5 492.5,148.4 493.9,140.7 495.3,140.6 496.7,140.0 498.1,143.6 499.5,139.8 500.9,143.6 502.4,142.3 503.8,144.7 505.2,142.2 506.6,135.2 508.0,130.6 509.4,131.1 510.8,121.1 512.2,120.2 513.6,120.9 515.0,114.4 516.4,115.1 517.8,93.7 519.2,99.8 520.6,98.9 522.0,92.5 523.4,88.8 524.9,89.5 526.3,98.8 527.7,99.0 529.1,101.2 530.5,99.0 531.9,83.0 533.3,73.2 534.7,61.2 536.1,61.0 537.5,64.8 538.9,69.7 540.3,46.4 541.7,55.0 543.1,59.7 544.5,54.0 545.9,66.7 547.4,76.7 548.8,88.8 550.2,77.9 551.6,86.4 553.0,80.6 554.4,74.2 555.8,48.2 557.2,50.4 558.6,39.3 560.0,27.1 561.4,35.3 562.8,22.0 564.2,36.6 565.6,33.7 567.0,22.4 568.4,39.3 569.9,41.4 571.3,40.6 572.7,26.6 574.1,43.4 575.5,44.0 576.9,57.9 578.3,68.6 579.7,74.3 581.1,71.3 582.5,65.7 583.9,77.2 585.3,82.3 586.7,72.6 588.1,86.4 589.5,98.6 590.9,86.3 592.4,80.3 593.8,81.6 595.2,86.6 596.6,91.4 598.0,104.6 599.4,114.4 600.8,113.2 602.2,91.8 603.6,99.7 605.0,94.0 606.4,65.5 607.8,74.9 609.2,74.2 610.6,68.7 612.0,64.4 613.4,56.7 614.8,62.2 616.3,56.6 617.7,61.6 619.1,69.9 620.5,73.9 621.9,73.6 623.3,76.4 624.7,68.0 626.1,67.3 627.5,64.0 628.9,66.6 630.3,64.6 631.7,64.0 633.1,66.4 634.5,69.8 635.9,64.5 637.3,52.1 638.8,62.1 640.2,57.7 641.6,63.0 643.0,71.0 644.4,74.0 645.8,74.2 647.2,75.3 648.6,78.7 650.0,71.0 651.4,50.7 652.8,44.0 654.2,51.4 655.6,53.1 657.0,53.0 658.4,39.2 659.8,37.7 661.3,35.4 662.7,33.4 664.1,35.3 665.5,41.9 666.9,46.1 668.3,58.9 669.7,60.6 671.1,79.0 672.5,71.1 673.9,74.8 675.3,79.6 676.7,74.9 678.1,87.7 679.5,89.0 680.9,92.7 682.3,82.7 683.8,72.5 685.2,69.7 686.6,91.2 688.0,95.6 689.4,95.8 690.8,114.5 692.2,122.8 693.6,125.8 695.0,118.9 696.4,111.7 697.8,119.9 699.2,123.6 700.6,130.7 702.0,135.9 703.4,134.9 704.8,135.4 706.3,143.8 707.7,133.8 709.1,146.1 710.5,143.9 711.9,137.4 713.3,130.6 714.7,126.2 716.1,123.6 717.5,117.2 718.9,124.1 720.3,127.6 721.7,126.0 723.1,128.7 724.5,126.7 725.9,133.7 727.3,129.5 728.8,130.7 730.2,133.7 731.6,125.8 733.0,124.5 734.4,125.6 735.8,130.1 737.2,131.5 738.6,130.2 740.0,132.5"/>
-          <circle cx="740.0" cy="132.5" r="4" fill="#D97706" stroke="#FFFFFF" stroke-width="1.5"/>
-          <line x1="58" y1="200" x2="740" y2="200" stroke="#64748B" stroke-width="1"/>
-          <text x="58" y="222" font-size="10" fill="#64748B">2024-12-25</text>
-          <text x="399.0" y="222" font-size="10" fill="#64748B" text-anchor="middle">2025-12-25</text>
-          <text x="740" y="222" font-size="10" fill="#64748B" text-anchor="end">2026-12-25</text>
-        </svg>
-        
+    <div class="card-head">
+      <h2 id="chartHeading">走势与基准指数对比（前复权）</h2>
+      <div class="chart-toolbar">
+        <div class="seg-group" id="chartModeGroup">
+          <button type="button" class="seg-btn active" data-cmode="relative">vs 指数强弱 (%)</button>
+          <button type="button" class="seg-btn" data-cmode="price">价格 & 均线</button>
+        </div>
+        <div class="seg-group" id="rangeGroup">
+          <button type="button" class="seg-btn" data-range="63">3M</button>
+          <button type="button" class="seg-btn" data-range="126">6M</button>
+          <button type="button" class="seg-btn active" data-range="252">1Y</button>
+          <button type="button" class="seg-btn" data-range="9999">2Y</button>
+        </div>
+        <div id="maControls" style="display:none; gap:8px; align-items:center;">
+          <label class="ma-toggle"><input type="checkbox" id="chkMa20" checked><span class="swatch" style="background:#D97706;"></span>MA20</label>
+          <label class="ma-toggle"><input type="checkbox" id="chkMa60" checked><span class="swatch" style="background:#0EA5E9;"></span>MA60</label>
+          <label class="ma-toggle"><input type="checkbox" id="chkMa200" checked><span class="swatch" style="background:#7C3AED;"></span>MA200</label>
+        </div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="marketChart"></canvas>
+      <div class="chart-tooltip" id="chartTooltip"></div>
+    </div>
+    <div class="chart-legend-strip" id="chartLegend"></div>
   </div>
 
+  <!-- 简洁模式引导条 -->
+  <div class="simple-hint">
+    <span>💡 当前为 <strong>简洁速览模式</strong>，已呈现核心指标、指数对比线与估值模拟器。点击右上角或右侧按钮可一键展开 <strong>专业量化风控指标、财务/分部全表、Capex 折旧矩阵与全球竞品分析</strong>。</span>
+    <button type="button" class="btn-expand" id="quickExpandBtn">展开详细专业分析 →</button>
+  </div>
+
+  <!-- 量化风控指标条（仅详细模式） -->
+  <div class="quant-grid detail-only">
+    <div class="q-tile">
+      <div class="q-label">1Y 累计收益（4062.T）</div>
+      <div class="q-val">+72.7%</div>
+      <div class="q-sub">近 252 个交易日</div>
+    </div>
+    <div class="q-tile">
+      <div class="q-label">日经 225 (^N225)</div>
+      <div class="q-val">+18.6%</div>
+      <div class="q-sub">Alpha: +54.1%</div>
+    </div>
+    <div class="q-tile">
+      <div class="q-label">费城半导体 (^SOX)</div>
+      <div class="q-val">+38.5%</div>
+      <div class="q-sub">Alpha: +34.2%</div>
+    </div>
+    <div class="q-tile">
+      <div class="q-label">Beta（vs 日经225）</div>
+      <div class="q-val">2.6</div>
+      <div class="q-sub">与 SOX 相关: 0.42</div>
+    </div>
+    <div class="q-tile">
+      <div class="q-label">1Y 最大回撤 (Max DD)</div>
+      <div class="q-val" style="color:var(--red);">-65.8%</div>
+      <div class="q-sub">高波动高 Beta 属性</div>
+    </div>
+    <div class="q-tile">
+      <div class="q-label">1Y 年化波动率</div>
+      <div class="q-val">102.4%</div>
+      <div class="q-sub">MA20: ¥5786.55</div>
+    </div>
+  </div>
+
+  <!-- 拆股口径提示 -->
+  <div class="alert">
+    <strong>⚠️ 拆股口径避坑：</strong>公司在 <strong>2026 年 1 月（除权日 2025-12-29）</strong> 与 <strong>2026 年 10 月（除权日 2026-09-29）</strong> 实施 1 拆 2 股票分割。部分海外行情平台的 52 周高点与券商目标价存在未完全前复权问题，本看板走势图已基于前复权序列 <code>adjclose</code> 绘制，估值统一使用 <strong>总市值 ÷ 净利润</strong> 口径。
+  </div>
+
+  <!-- 交互式估值与折旧模拟器（简洁 & 详细共有） -->
   <div class="card">
-    <h2>交互式估值与折旧敏感性模拟器</h2>
+    <div class="card-head"><h2>交互式估值与折旧敏感性模拟器</h2></div>
     <div class="sim-grid">
       <div>
         <div class="slider-row">
@@ -271,121 +578,527 @@
           <input id="deprSlider" type="range" min="0" max="800" step="20" value="0">
         </div>
         <p style="font-size:11.5px; color:#64748B; margin:4px 0 0;">
-          说明：拖动“新增年折旧挤压”将同步测算对 FY2026E 营收基数（¥5650 亿）下营业利润率 OPM 的压缩效果（税率按参考 30% 简算折旧对净利润的弹性影响）。
+          按 FY2026E 营收基数（¥5650 亿）及有效税率 30% 简算新增折旧对利润率与估值的弹性影响。
         </p>
       </div>
       <div class="result-grid">
-        <div class="res-box">
-          <div class="res-label">模拟合理总市值</div>
-          <div class="res-val" id="mcapOut">—</div>
-        </div>
-        <div class="res-box">
-          <div class="res-label">对应理论股价</div>
-          <div class="res-val" id="priceOut">—</div>
-        </div>
-        <div class="res-box">
-          <div class="res-label">相对当前市值涨跌幅</div>
-          <div class="res-val" id="chgOut">—</div>
-        </div>
-        <div class="res-box">
-          <div class="res-label">折旧调整后 OPM（参考）</div>
-          <div class="res-val" id="opmOut">—</div>
-        </div>
-        <div class="advice-box" id="adviceBox">
-          <span id="adviceText">评估区间：—</span>
-          <span id="adviceBadge" class="badge badge-blue">—</span>
-        </div>
+        <div class="res-box"><div class="res-label">模拟合理总市值</div><div class="res-val" id="mcapOut">—</div></div>
+        <div class="res-box"><div class="res-label">对应理论股价</div><div class="res-val" id="priceOut">—</div></div>
+        <div class="res-box"><div class="res-label">相对当前市值涨跌幅</div><div class="res-val" id="chgOut">—</div></div>
+        <div class="res-box"><div class="res-label">折旧调整后 OPM</div><div class="res-val" id="opmOut">—</div></div>
+        <div class="advice-box" id="adviceBox"><span id="adviceText">—</span><span id="adviceBadge" class="badge badge-blue">—</span></div>
       </div>
     </div>
   </div>
 
-  <div class="two-col">
+  <!-- ========== 以下为详细专业模式专属内容 ========== -->
+
+  <div class="card detail-only">
+    <div class="card-head"><h2>一、合并财务实绩、FY2026E 指引与业务分部拆解</h2><span class="badge badge-blue">日本会计准则 · FY26 H1 创同期新高</span></div>
+    <div class="table-wrap">
+      <table class="fin-table">
+        <thead><tr><th>期间</th><th class="num">合并营收</th><th class="num">YoY</th><th class="num">营业利润</th><th class="num">OPM</th><th class="num">归母净利润</th><th>核心备注</th></tr></thead>
+        <tbody><tr class=""><td><strong>FY2025 实绩 (截至2026.03)</strong></td><td class="num">¥4,162 亿</td><td class="num">+12.7%</td><td class="num">¥620 亿</td><td class="num">14.9%</td><td class="num">—</td><td>—</td></tr><tr class=""><td><strong>FY2026 H1 实绩 (2026.04-09)</strong></td><td class="num">¥2,625.5 亿</td><td class="num">+34.3%</td><td class="num">¥601.2 亿</td><td class="num">22.9%</td><td class="num">¥385.7 亿</td><td>OCF ¥1,932 亿（含预付款）</td></tr><tr class="row-highlight"><td><strong>FY2026E 全年指引 (上调后)</strong></td><td class="num">¥5,650 亿</td><td class="num">+35.8%</td><td class="num">¥1,330 亿</td><td class="num">23.5%</td><td class="num">¥890 亿</td><td>全年分红 ¥20（拆股后）</td></tr><tr class=""><td><strong>FY2030 中期经营目标</strong></td><td class="num">¥10,000 亿</td><td class="num">—</td><td class="num">¥3,000 亿</td><td class="num">30.0%</td><td class="num">—</td><td>中期经营框架目标</td></tr></tbody>
+      </table>
+    </div>
+    <h3 style="font-size:13.5px; color:var(--navy); margin:14px 0 6px;">FY2026 H1 分部明细（电子事业贡献超 83% 合并营利 / 占电子+陶瓷 90.3%）</h3>
+    <div class="table-wrap">
+      <table class="fin-table">
+        <thead><tr><th>业务分部</th><th class="num">H1 营收</th><th class="num">YoY</th><th class="num">H1 营业利润</th><th class="num">分部 OPM</th><th>经营现状与展望</th></tr></thead>
+        <tbody><tr><td><strong>电子事业 (Electronics)</strong></td><td class="num">¥1,725 亿</td><td class="num">+52.0%</td><td class="num">¥500 亿</td><td class="num">29.0%</td><td>AI GPU/ASIC 与通用服务器高性能 IC 封装基板；H2 预计逼近 30% OPM</td></tr><tr><td><strong>陶瓷事业 (Ceramics)</strong></td><td class="num">¥462 亿</td><td class="num">+16.3%</td><td class="num">¥54 亿</td><td class="num">11.7%</td><td>商用车 DPF、AFP 触媒载体保持材及特殊炭素石墨制品</td></tr><tr><td><strong>其他事业 (Others)</strong></td><td class="num">¥438 亿</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>工程服务、建材与周边配套业务</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two-col detail-only">
     <div class="card">
-      <h2>季度财报与产业跟踪核对清单</h2>
+      <div class="card-head"><h2>二、PE × 净利润 静态估值情景矩阵</h2></div>
+      <div class="table-wrap">
+    <table class="fin-table">
+      <thead><tr><th>净利润情景 \ 估值倍数</th><th class="ctr">25x PE</th><th class="ctr">30x PE</th><th class="ctr">35x PE</th><th class="ctr">40x PE</th><th class="ctr">45x PE</th></tr></thead>
+      <tbody><tr><td><strong>悲观情景 (AI 放缓/折旧挤压)</strong><br><span class="cell-sub">¥750 亿</span></td><td class="ctr cell-red">¥1.88T<br><span class="cell-sub">-40.5%</span></td><td class="ctr cell-red">¥2.25T<br><span class="cell-sub">-28.5%</span></td><td class="ctr cell-amber">¥2.62T<br><span class="cell-sub">-16.6%</span></td><td class="ctr cell-amber">¥3.00T<br><span class="cell-sub">-4.7%</span></td><td class="ctr ">¥3.38T<br><span class="cell-sub">+7.2%</span></td></tr><tr><td><strong>基准情景 (FY2026E 指引)</strong><br><span class="cell-sub">¥890 亿</span></td><td class="ctr cell-red">¥2.23T<br><span class="cell-sub">-29.3%</span></td><td class="ctr cell-amber">¥2.67T<br><span class="cell-sub">-15.2%</span></td><td class="ctr cell-amber">¥3.12T<br><span class="cell-sub">-1.1%</span></td><td class="ctr cell-blue">¥3.56T<br><span class="cell-sub">+13.1%</span></td><td class="ctr cell-green">¥4.00T<br><span class="cell-sub">+27.2%</span></td></tr><tr><td><strong>成长情景 (FY2027E 乐观)</strong><br><span class="cell-sub">¥1,150 亿</span></td><td class="ctr cell-amber">¥2.88T<br><span class="cell-sub">-8.7%</span></td><td class="ctr ">¥3.45T<br><span class="cell-sub">+9.6%</span></td><td class="ctr cell-green">¥4.03T<br><span class="cell-sub">+27.8%</span></td><td class="ctr cell-green">¥4.60T<br><span class="cell-sub">+46.1%</span></td><td class="ctr cell-green">¥5.17T<br><span class="cell-sub">+64.4%</span></td></tr><tr><td><strong>远期情景 (河间满产爬坡)</strong><br><span class="cell-sub">¥1,500 亿</span></td><td class="ctr cell-green">¥3.75T<br><span class="cell-sub">+19.1%</span></td><td class="ctr cell-green">¥4.50T<br><span class="cell-sub">+42.9%</span></td><td class="ctr cell-green">¥5.25T<br><span class="cell-sub">+66.7%</span></td><td class="ctr cell-green">¥6.00T<br><span class="cell-sub">+90.6%</span></td><td class="ctr cell-green">¥6.75T<br><span class="cell-sub">+114.4%</span></td></tr></tbody>
+    </table>
+    </div>
+      <p style="font-size:11.5px; color:#64748B; margin:8px 0 0;">括号内为相对当前隐含总市值 ¥3.15 万亿日元的涨跌幅。</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>三、Capex 新增折旧 × 营收规模 OPM 热力矩阵</h2></div>
+      <div class="table-wrap">
+    <table class="fin-table">
+      <thead><tr><th>新增年折旧 \ 营收规模</th><th class="ctr">¥5,000 亿</th><th class="ctr">¥5,650 亿</th><th class="ctr">¥7,000 亿</th><th class="ctr">¥8,500 亿</th><th class="ctr">¥10,000 亿</th></tr></thead>
+      <tbody><tr><td><strong>基准 (+0 亿)</strong></td><td class="ctr cell-green">23.5%<br><span class="cell-sub">¥1,177亿</span></td><td class="ctr cell-green">23.5%<br><span class="cell-sub">¥1,330亿</span></td><td class="ctr cell-green">23.5%<br><span class="cell-sub">¥1,648亿</span></td><td class="ctr cell-green">23.5%<br><span class="cell-sub">¥2,001亿</span></td><td class="ctr cell-green">23.5%<br><span class="cell-sub">¥2,354亿</span></td></tr><tr><td><strong>+200 亿</strong></td><td class="ctr cell-amber">19.5%<br><span class="cell-sub">¥977亿</span></td><td class="ctr cell-green">20.0%<br><span class="cell-sub">¥1,130亿</span></td><td class="ctr cell-green">20.7%<br><span class="cell-sub">¥1,448亿</span></td><td class="ctr cell-green">21.2%<br><span class="cell-sub">¥1,801亿</span></td><td class="ctr cell-green">21.5%<br><span class="cell-sub">¥2,154亿</span></td></tr><tr><td><strong>+400 亿</strong></td><td class="ctr cell-red">15.5%<br><span class="cell-sub">¥777亿</span></td><td class="ctr cell-amber">16.5%<br><span class="cell-sub">¥930亿</span></td><td class="ctr cell-amber">17.8%<br><span class="cell-sub">¥1,248亿</span></td><td class="ctr cell-amber">18.8%<br><span class="cell-sub">¥1,601亿</span></td><td class="ctr cell-amber">19.5%<br><span class="cell-sub">¥1,954亿</span></td></tr><tr><td><strong>+600 亿</strong></td><td class="ctr cell-red">11.5%<br><span class="cell-sub">¥577亿</span></td><td class="ctr cell-red">12.9%<br><span class="cell-sub">¥730亿</span></td><td class="ctr cell-red">15.0%<br><span class="cell-sub">¥1,048亿</span></td><td class="ctr cell-amber">16.5%<br><span class="cell-sub">¥1,401亿</span></td><td class="ctr cell-amber">17.5%<br><span class="cell-sub">¥1,754亿</span></td></tr><tr><td><strong>+800 亿</strong></td><td class="ctr cell-red">7.5%<br><span class="cell-sub">¥377亿</span></td><td class="ctr cell-red">9.4%<br><span class="cell-sub">¥530亿</span></td><td class="ctr cell-red">12.1%<br><span class="cell-sub">¥848亿</span></td><td class="ctr cell-red">14.1%<br><span class="cell-sub">¥1,201亿</span></td><td class="ctr cell-red">15.5%<br><span class="cell-sub">¥1,554亿</span></td></tr></tbody>
+    </table>
+    </div>
+      <p style="font-size:11.5px; color:#64748B; margin:8px 0 0;">绿色 ≥20%（健康），琥珀 16–20%（警戒），红色 &lt;16%（折旧明显侵蚀）。重点跟踪河间 Cell 6（¥2,200 亿）与大野 Cell 8（+¥1,715 亿）。</p>
+    </div>
+  </div>
+
+  <div class="card detail-only">
+    <div class="card-head"><h2>四、双轨客户生态与全球五大高端封装基板竞品对比</h2></div>
+    <div class="table-wrap">
+      <table class="fin-table">
+        <thead><tr><th>企业 / 地区</th><th>上市状态</th><th>核心技术定位</th><th>核心客户生态</th><th>相对 4062 竞争态势</th></tr></thead>
+        <tbody>
+          <tr class="row-highlight"><td><strong>イビデン (Ibiden)</strong> · 日本</td><td>东证 4062.T（唯一纯正龙头）</td><td>超大尺寸高多层 ABF 载板良率标杆</td><td>NVIDIA、Intel、云 ASIC、AMD</td><td>日股二级市场稀缺性极强，绑定顶级 AI 客户预付款</td></tr>
+          <tr><td><strong>新光电气 (Shinko)</strong> · 日本</td><td>已私有化退市（2025年中）</td><td>倒装封装基板、陶瓷静电吸盘</td><td>Intel、美/日系芯片巨头</td><td>退市后非股市对比标的，但产业层面仍为强敌</td></tr>
+          <tr><td><strong>欣兴 (Unimicron)</strong> · 中国台湾</td><td>台股 3037.TW</td><td>产能规模全球前列，扩张 AI ABF</td><td>NVIDIA、Intel、AMD</td><td>与 TSMC 封测生态地缘协同极强，价格竞争活跃</td></tr>
+          <tr><td><strong>三星电机 (SEMCO)</strong> · 韩国</td><td>韩股 009150.KS</td><td>FC-BGA 快速升级，主攻 AI 大板</td><td>AMD、云巨头、车载</td><td>2026–2028 年最需警惕的高端追赶者</td></tr>
+          <tr><td><strong>奥特斯 (AT&S)</strong> · 奥地利</td><td>维也纳 ATX</td><td>欧洲/马来西亚多元供应链布局</td><td>Intel、AMD、车载工业</td><td>受资本开支与爬坡制约，顶级 AI GPU 暂落后</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two-col detail-only">
+    <div class="card">
+      <div class="card-head"><h2>五、风险监控红线与分档纪律</h2></div>
+      <div class="table-wrap">
+        <table class="fin-table">
+          <thead><tr><th>风险维度</th><th class="ctr">等级</th><th>可量化监控红线</th></tr></thead>
+          <tbody>
+            <tr><td><strong>巨额 Capex 折旧反噬</strong></td><td class="ctr"><span class="badge badge-red">高</span></td><td>季度折旧/营收比、在建工程转固节奏、电子 OPM 守住 25%+</td></tr>
+            <tr><td><strong>客户集中与 Intel 波动</strong></td><td class="ctr"><span class="badge badge-red">高</span></td><td>Intel/NVIDIA/云厂商 Capex 指引、公司预付款余额增减</td></tr>
+            <tr><td><strong>高端基板竞争加剧</strong></td><td class="ctr"><span class="badge badge-amber">中高</span></td><td>三星电机/欣兴高端 ABF 良率与扩产、ASP 趋势</td></tr>
+            <tr><td><strong>汇率 / 管制 / 高 Beta</strong></td><td class="ctr"><span class="badge badge-blue">中</span></td><td>USD/JPY 偏离度、美日出口政策、SOX 共振回撤</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>六、季度财报与产业跟踪核对清单</h2></div>
       <ul class="checklist">
         <li><input type="checkbox"><span><strong>电子分部 OPM</strong>：能否稳守 25%–30% 高位，H2 是否逼近 30%。</span></li>
         <li><input type="checkbox"><span><strong>客户预付款（前受金）余额</strong>：经营现金流是否持续获大客户锁单支撑。</span></li>
-        <li><input type="checkbox"><span><strong>河间 Cell 6 / 大野 Cell 8</strong>：设备搬入、转固折旧节奏与初期稼动率。</span></li>
+        <li><input type="checkbox"><span><strong>河间 Cell 6 / 大野 Cell 8</strong>：设备搬入、转固折旧与初期稼动率。</span></li>
         <li><input type="checkbox"><span><strong>NVIDIA / 四大云厂商 Capex</strong>：AI 数据中心资本开支是否延续上修。</span></li>
-        <li><input type="checkbox"><span><strong>Intel 与同业动态</strong>：Intel 财报扰动、三星电机/欣兴高端 ABF 追赶进度。</span></li>
-      </ul>
-    </div>
-    <div class="card">
-      <h2>数据快照与口径说明</h2>
-      <ul class="checklist" style="font-size:12.5px;">
-        <li><span><strong>数据源：</strong>实时拉取自 Yahoo Finance v8 Chart API（含 adjclose 前复权价与拆股事件）</span></li>
-        <li><span><strong>最近拉取时间：</strong>2026-12-25T04:37:50+00:00</span></li>
-        <li><span><strong>52 周前复权区间：</strong>¥2781.2 – ¥13200.66</span></li>
-        <li><span><strong>已记录拆股事件：</strong>2 条（可在 data/market_meta.json 核查）</span></li>
-        <li><span><strong>配套 Excel 模型：</strong>output/4062_valuation_model.xlsx</span></li>
+        <li><input type="checkbox"><span><strong>分档估值触发</strong>：&lt;30x 左侧关注，30–39x 持有跟踪，42x+ 审慎止盈。</span></li>
       </ul>
     </div>
   </div>
 
-  <footer>本看板由 scripts/build_dashboard.py 自动生成，仅供投研跟踪参考，不构成任何投资建议。</footer>
+  <footer>
+    4062.T 交互式投研看板 · 数据源：yahoo_finance_v8（最近更新：2026-12-25T14:06:43+09:00）· 每个交易日东京时间 16:00 自动刷新 · 仅供参考，不构成投资建议
+  </footer>
 </div>
 
 <script>
-  const CURRENT_MCAP_B = 3132.1182;
-  const IMPLIED_SHARES_M = 573.3330;
-  const FY26_REV_100M = 5650.00;
-  const FY26_OP_100M = 1330.00;
+const CHART_DATA = {"ticker":"4062.T","source":"yahoo_finance_v8","fetched_at":"2026-12-25T14:06:43+09:00","benchmarks":["^N225","^SOX"],"splits":[{"date":"2025-12-29","ratio":"2:1","numerator":2.0,"denominator":1.0},{"date":"2026-09-29","ratio":"2:1","numerator":2.0,"denominator":1.0}],"metrics_1y":{"window_days":252,"return_1y_pct":72.7,"n225_return_1y_pct":18.61,"sox_return_1y_pct":38.52,"alpha_vs_n225_pct":54.09,"alpha_vs_sox_pct":34.18,"beta_vs_n225":2.6,"corr_vs_sox":0.42,"max_drawdown_1y_pct":-65.82,"volatility_1y_pct":102.42,"latest_ma20":5786.55,"latest_ma60":7465.77,"latest_ma200":8082.18,"latest_day_chg_pct":-2.35},"series":[{"d":"2024-12-25","c":1112.99,"chg":0.0,"v":3280800,"m20":null,"m60":null,"m200":null,"n225":39130.43,"sox":null},{"d":"2024-12-26","c":1137.23,"chg":2.18,"v":5660800,"m20":null,"m60":null,"m200":null,"n225":39568.06,"sox":5175.31},{"d":"2024-12-27","c":1137.73,"chg":0.04,"v":3938800,"m20":null,"m60":null,"m200":null,"n225":40281.16,"sox":5122.97},{"d":"2024-12-30","c":1181.01,"chg":3.8,"v":13027600,"m20":null,"m60":null,"m200":null,"n225":39894.54,"sox":5026.51},{"d":"2025-01-06","c":1198.08,"chg":1.45,"v":7888400,"m20":null,"m60":null,"m200":null,"n225":39307.05,"sox":5310.14},{"d":"2025-01-07","c":1276.23,"chg":6.52,"v":16972800,"m20":null,"m60":null,"m200":null,"n225":40083.3,"sox":5212.25},{"d":"2025-01-08","c":1238.64,"chg":-2.95,"v":9625600,"m20":null,"m60":null,"m200":null,"n225":39981.06,"sox":5162.35},{"d":"2025-01-09","c":1217.12,"chg":-1.74,"v":5945600,"m20":null,"m60":null,"m200":null,"n225":39605.09,"sox":5162.35},{"d":"2025-01-10","c":1195.36,"chg":-1.79,"v":6314800,"m20":null,"m60":null,"m200":null,"n225":39190.4,"sox":5037.47},{"d":"2025-01-14","c":1122.39,"chg":-6.1,"v":9669600,"m20":null,"m60":null,"m200":null,"n225":38474.3,"sox":5045.95},{"d":"2025-01-15","c":1104.83,"chg":-1.56,"v":7046400,"m20":null,"m60":null,"m200":null,"n225":38444.58,"sox":5153.67},{"d":"2025-01-16","c":1111.76,"chg":0.63,"v":6550800,"m20":null,"m60":null,"m200":null,"n225":38572.6,"sox":5162.96},{"d":"2025-01-17","c":1106.32,"chg":-0.49,"v":5968400,"m20":null,"m60":null,"m200":null,"n225":38451.46,"sox":5309.74},{"d":"2025-01-20","c":1173.84,"chg":6.1,"v":10334400,"m20":null,"m60":null,"m200":null,"n225":38902.5,"sox":5309.74},{"d":"2025-01-21","c":1207.97,"chg":2.91,"v":10238400,"m20":null,"m60":null,"m200":null,"n225":39027.98,"sox":5378.5},{"d":"2025-01-22","c":1248.78,"chg":3.38,"v":11056800,"m20":null,"m60":null,"m200":null,"n225":39646.25,"sox":5469.29},{"d":"2025-01-23","c":1255.46,"chg":0.53,"v":7712800,"m20":null,"m60":null,"m200":null,"n225":39958.87,"sox":5444.69},{"d":"2025-01-24","c":1261.15,"chg":0.45,"v":5972000,"m20":null,"m60":null,"m200":null,"n225":39931.98,"sox":5341.94},{"d":"2025-01-27","c":1185.22,"chg":-6.02,"v":12782800,"m20":null,"m60":null,"m200":null,"n225":39565.8,"sox":4853.24},{"d":"2025-01-28","c":1148.61,"chg":-3.09,"v":12498400,"m20":1181.04,"m60":null,"m200":null,"n225":39016.87,"sox":4907.03},{"d":"2025-01-29","c":1155.54,"chg":0.6,"v":7303200,"m20":1183.16,"m60":null,"m200":null,"n225":39414.78,"sox":4918.1},{"d":"2025-01-30","c":1140.7,"chg":-1.28,"v":5855600,"m20":1183.34,"m60":null,"m200":null,"n225":39513.97,"sox":5030.53},{"d":"2025-01-31","c":1136.74,"chg":-0.35,"v":6344800,"m20":1183.29,"m60":null,"m200":null,"n225":39572.49,"sox":5015.85},{"d":"2025-02-03","c":1080.1,"chg":-4.98,"v":10350400,"m20":1178.24,"m60":null,"m200":null,"n225":38520.09,"sox":4924.81},{"d":"2025-02-04","c":1112.99,"chg":3.05,"v":8814800,"m20":1173.99,"m60":null,"m200":null,"n225":38798.37,"sox":4976.59},{"d":"2025-02-05","c":939.86,"chg":-15.56,"v":25684000,"m20":1157.17,"m60":null,"m200":null,"n225":38831.48,"sox":5091.5},{"d":"2025-02-06","c":909.94,"chg":-3.18,"v":27792400,"m20":1140.73,"m60":null,"m200":null,"n225":39066.53,"sox":5092.59},{"d":"2025-02-07","c":923.79,"chg":1.52,"v":11489200,"m20":1126.07,"m60":null,"m200":null,"n225":38787.02,"sox":5009.34},{"d":"2025-02-10","c":918.34,"chg":-0.59,"v":10910800,"m20":1112.22,"m60":null,"m200":null,"n225":38801.17,"sox":5082.67},{"d":"2025-02-12","c":903.01,"chg":-1.67,"v":9340800,"m20":1101.25,"m60":null,"m200":null,"n225":38963.7,"sox":5090.79},{"d":"2025-02-13","c":943.08,"chg":4.44,"v":11177200,"m20":1093.16,"m60":null,"m200":null,"n225":39461.47,"sox":5156.39},{"d":"2025-02-14","c":924.03,"chg":-2.02,"v":6915600,"m20":1083.77,"m60":null,"m200":null,"n225":39149.43,"sox":5160.94},{"d":"2025-02-17","c":905.73,"chg":-1.98,"v":6491200,"m20":1073.74,"m60":null,"m200":null,"n225":39174.25,"sox":5160.94},{"d":"2025-02-18","c":901.28,"chg":-0.49,"v":7166800,"m20":1060.12,"m60":null,"m200":null,"n225":39270.4,"sox":5247.86},{"d":"2025-02-19","c":917.36,"chg":1.78,"v":8469200,"m20":1045.59,"m60":null,"m200":null,"n225":39164.61,"sox":5309.69},{"d":"2025-02-20","c":896.33,"chg":-2.29,"v":6245600,"m20":1027.96,"m60":null,"m200":null,"n225":38678.04,"sox":5310.63},{"d":"2025-02-21","c":947.28,"chg":5.68,"v":9242800,"m20":1012.55,"m60":null,"m200":null,"n225":38776.94,"sox":5136.59},{"d":"2025-02-25","c":904.0,"chg":-4.57,"v":8388400,"m20":994.7,"m60":null,"m200":null,"n225":38237.79,"sox":4888.88},{"d":"2025-02-26","c":925.27,"chg":2.35,"v":7481200,"m20":981.7,"m60":null,"m200":null,"n225":38142.37,"sox":4990.82},{"d":"2025-02-27","c":986.11,"chg":6.58,"v":14735600,"m20":973.57,"m60":null,"m200":null,"n225":38256.17,"sox":4686.75},{"d":"2025-02-28","c":1003.43,"chg":1.76,"v":16808400,"m20":965.97,"m60":null,"m200":null,"n225":37155.5,"sox":4766.75},{"d":"2025-03-03","c":1070.45,"chg":6.68,"v":13677200,"m20":962.46,"m60":null,"m200":null,"n225":37785.47,"sox":4575.37},{"d":"2025-03-04","c":1018.27,"chg":-4.87,"v":9002800,"m20":956.53,"m60":null,"m200":null,"n225":37331.18,"sox":4604.51},{"d":"2025-03-05","c":1036.82,"chg":1.82,"v":8088400,"m20":954.37,"m60":null,"m200":null,"n225":37418.24,"sox":4700.79},{"d":"2025-03-06","c":1034.59,"chg":-0.22,"v":5717600,"m20":950.45,"m60":null,"m200":null,"n225":37704.93,"sox":4487.85},{"d":"2025-03-07","c":1030.63,"chg":-0.38,"v":7138800,"m20":954.99,"m60":null,"m200":null,"n225":36887.17,"sox":4629.59},{"d":"2025-03-10","c":1076.88,"chg":4.49,"v":8168000,"m20":963.33,"m60":null,"m200":null,"n225":37028.27,"sox":4405.09},{"d":"2025-03-11","c":1032.36,"chg":-4.13,"v":8193200,"m20":968.76,"m60":null,"m200":null,"n225":36793.11,"sox":4374.07},{"d":"2025-03-12","c":1032.36,"chg":0.0,"v":13488400,"m20":974.46,"m60":null,"m200":null,"n225":36819.09,"sox":4481.02},{"d":"2025-03-13","c":1065.26,"chg":3.19,"v":13207200,"m20":982.58,"m60":null,"m200":null,"n225":36790.03,"sox":4453.24},{"d":"2025-03-14","c":1085.79,"chg":1.93,"v":7391200,"m20":989.71,"m60":null,"m200":null,"n225":37053.1,"sox":4598.79},{"d":"2025-03-17","c":1081.58,"chg":-0.39,"v":5232000,"m20":997.59,"m60":null,"m200":null,"n225":37396.52,"sox":4663.97},{"d":"2025-03-18","c":1110.52,"chg":2.68,"v":6312800,"m20":1007.83,"m60":null,"m200":null,"n225":37845.42,"sox":4589.03},{"d":"2025-03-19","c":1099.39,"chg":-1.0,"v":6274000,"m20":1017.73,"m60":null,"m200":null,"n225":37751.88,"sox":4634.53},{"d":"2025-03-21","c":1052.65,"chg":-4.25,"v":8216000,"m20":1024.5,"m60":null,"m200":null,"n225":37677.06,"sox":4557.95},{"d":"2025-03-24","c":1068.97,"chg":1.55,"v":5340000,"m20":1033.13,"m60":null,"m200":null,"n225":37608.49,"sox":4694.22},{"d":"2025-03-25","c":1093.21,"chg":2.27,"v":6906400,"m20":1040.43,"m60":null,"m200":null,"n225":37780.54,"sox":4661.34},{"d":"2025-03-26","c":1103.6,"chg":0.95,"v":4250800,"m20":1050.41,"m60":null,"m200":null,"n225":38027.29,"sox":4508.74},{"d":"2025-03-27","c":1063.78,"chg":-3.61,"v":7023600,"m20":1057.33,"m60":null,"m200":null,"n225":37799.97,"sox":4415.25},{"d":"2025-03-28","c":1017.31,"chg":-4.37,"v":6944400,"m20":1058.89,"m60":1071.17,"m200":null,"n225":37120.33,"sox":4284.91},{"d":"2025-03-31","c":991.22,"chg":-2.56,"v":7367600,"m20":1058.28,"m60":1069.14,"m200":null,"n225":35617.56,"sox":4270.43},{"d":"2025-04-01","c":1007.87,"chg":1.68,"v":5836800,"m20":1055.15,"m60":1066.98,"m200":null,"n225":35624.48,"sox":4282.46},{"d":"2025-04-02","c":1019.79,"chg":1.18,"v":4214400,"m20":1055.23,"m60":1065.02,"m200":null,"n225":35725.87,"sox":4320.75},{"d":"2025-04-03","c":984.51,"chg":-3.46,"v":5951600,"m20":1052.61,"m60":1061.74,"m200":null,"n225":34735.93,"sox":3893.69},{"d":"2025-04-04","c":908.47,"chg":-7.72,"v":10150000,"m20":1046.31,"m60":1056.91,"m200":null,"n225":33780.58,"sox":3597.66},{"d":"2025-04-07","c":739.25,"chg":-18.63,"v":14913200,"m20":1031.74,"m60":1047.96,"m200":null,"n225":31136.58,"sox":3694.95},{"d":"2025-04-08","c":839.39,"chg":13.55,"v":12255600,"m20":1019.86,"m60":1041.31,"m200":null,"n225":33012.58,"sox":3562.94},{"d":"2025-04-09","c":785.22,"chg":-6.45,"v":13629200,"m20":1007.51,"m60":1034.11,"m200":null,"n225":31714.03,"sox":4230.45},{"d":"2025-04-10","c":905.74,"chg":15.35,"v":14297200,"m20":1001.18,"m60":1029.29,"m200":null,"n225":34609.0,"sox":3893.3},{"d":"2025-04-11","c":896.54,"chg":-1.02,"v":9887200,"m20":992.74,"m60":1025.52,"m200":null,"n225":33585.58,"sox":3990.9},{"d":"2025-04-14","c":900.02,"chg":0.39,"v":5364400,"m20":983.45,"m60":1022.11,"m200":null,"n225":33982.36,"sox":4003.22},{"d":"2025-04-15","c":918.66,"chg":2.07,"v":4129200,"m20":975.31,"m60":1018.89,"m200":null,"n225":34267.54,"sox":4021.89},{"d":"2025-04-16","c":872.69,"chg":-5.0,"v":7578800,"m20":963.41,"m60":1015.0,"m200":null,"n225":33920.4,"sox":3857.17},{"d":"2025-04-17","c":901.26,"chg":3.27,"v":5411200,"m20":953.51,"m60":1010.45,"m200":null,"n225":34377.6,"sox":3832.47},{"d":"2025-04-18","c":882.38,"chg":-2.09,"v":5473600,"m20":944.99,"m60":1005.03,"m200":null,"n225":34730.28,"sox":3832.47},{"d":"2025-04-21","c":859.02,"chg":-2.65,"v":4930000,"m20":934.5,"m60":998.53,"m200":null,"n225":34279.92,"sox":3751.91},{"d":"2025-04-22","c":857.28,"chg":-0.2,"v":7374800,"m20":922.7,"m60":991.89,"m200":null,"n225":34220.6,"sox":3832.05},{"d":"2025-04-23","c":887.6,"chg":3.54,"v":7838800,"m20":911.9,"m60":985.67,"m200":null,"n225":34868.63,"sox":3983.92},{"d":"2025-04-24","c":938.79,"chg":5.77,"v":10119200,"m20":905.65,"m60":981.56,"m200":null,"n225":35039.15,"sox":4208.19},{"d":"2025-04-25","c":965.62,"chg":2.86,"v":7581200,"m20":903.07,"m60":978.51,"m200":null,"n225":35705.74,"sox":4251.61},{"d":"2025-04-28","c":964.88,"chg":-0.08,"v":4425200,"m20":901.75,"m60":975.33,"m200":null,"n225":35839.99,"sox":4235.62},{"d":"2025-04-30","c":982.02,"chg":1.78,"v":5253600,"m20":900.46,"m60":972.69,"m200":null,"n225":36045.38,"sox":4230.09},{"d":"2025-05-01","c":1007.12,"chg":2.56,"v":4930000,"m20":899.82,"m60":970.53,"m200":null,"n225":36452.3,"sox":4247.66},{"d":"2025-05-02","c":1015.07,"chg":0.79,"v":3861200,"m20":901.35,"m60":969.44,"m200":null,"n225":36830.69,"sox":4397.05},{"d":"2025-05-07","c":993.95,"chg":-2.08,"v":4674800,"m20":905.63,"m60":967.46,"m200":null,"n225":36779.66,"sox":4386.36},{"d":"2025-05-08","c":1024.76,"chg":3.1,"v":10518800,"m20":919.9,"m60":968.88,"m200":null,"n225":36928.63,"sox":4430.44},{"d":"2025-05-09","c":1198.7,"chg":16.97,"v":30787200,"m20":937.87,"m60":973.69,"m200":null,"n225":37503.33,"sox":4466.5},{"d":"2025-05-12","c":1233.99,"chg":2.94,"v":26549200,"m20":960.3,"m60":978.86,"m200":null,"n225":37644.26,"sox":4780.93},{"d":"2025-05-13","c":1226.78,"chg":-0.58,"v":11786800,"m20":976.36,"m60":984.0,"m200":null,"n225":38183.26,"sox":4931.35},{"d":"2025-05-14","c":1269.28,"chg":3.46,"v":14701600,"m20":994.99,"m60":990.1,"m200":null,"n225":38128.13,"sox":4960.73},{"d":"2025-05-15","c":1269.03,"chg":-0.02,"v":9977200,"m20":1013.44,"m60":995.54,"m200":null,"n225":37755.51,"sox":4932.45},{"d":"2025-05-16","c":1258.59,"chg":-0.82,"v":5746800,"m20":1030.44,"m60":1001.11,"m200":null,"n225":37753.72,"sox":4922.19},{"d":"2025-05-19","c":1256.85,"chg":-0.14,"v":7108000,"m20":1049.65,"m60":1006.96,"m200":null,"n225":37498.63,"sox":4897.71},{"d":"2025-05-20","c":1306.3,"chg":3.93,"v":11440000,"m20":1069.9,"m60":1013.71,"m200":null,"n225":37529.49,"sox":4890.78},{"d":"2025-05-21","c":1297.35,"chg":-0.69,"v":10096400,"m20":1090.65,"m60":1020.05,"m200":null,"n225":37298.98,"sox":4802.71},{"d":"2025-05-22","c":1291.39,"chg":-0.46,"v":6140400,"m20":1112.27,"m60":1026.63,"m200":null,"n225":36985.87,"sox":4775.47},{"d":"2025-05-23","c":1292.14,"chg":0.06,"v":4630400,"m20":1134.01,"m60":1032.38,"m200":null,"n225":37160.47,"sox":4702.38},{"d":"2025-05-26","c":1338.85,"chg":3.61,"v":8302000,"m20":1156.57,"m60":1039.63,"m200":null,"n225":37531.53,"sox":4702.38},{"d":"2025-05-27","c":1383.33,"chg":3.32,"v":11342400,"m20":1178.8,"m60":1047.26,"m200":null,"n225":37724.11,"sox":4861.09},{"d":"2025-05-28","c":1437.5,"chg":3.92,"v":15896400,"m20":1202.39,"m60":1054.78,"m200":null,"n225":37722.4,"sox":4834.42},{"d":"2025-05-29","c":1478.25,"chg":2.83,"v":12021600,"m20":1228.06,"m60":1062.7,"m200":null,"n225":38432.98,"sox":4860.48},{"d":"2025-05-30","c":1468.81,"chg":-0.64,"v":11079200,"m20":1252.4,"m60":1069.34,"m200":null,"n225":37965.1,"sox":4758.06},{"d":"2025-06-02","c":1484.71,"chg":1.08,"v":8660400,"m20":1276.28,"m60":1077.11,"m200":null,"n225":37470.67,"sox":4832.79},{"d":"2025-06-03","c":1463.34,"chg":-1.44,"v":7913600,"m20":1298.7,"m60":1084.22,"m200":null,"n225":37446.81,"sox":4964.41},{"d":"2025-06-04","c":1475.77,"chg":0.85,"v":7355200,"m20":1322.79,"m60":1091.57,"m200":null,"n225":37747.45,"sox":5033.35},{"d":"2025-06-05","c":1436.51,"chg":-2.66,"v":8758000,"m20":1343.37,"m60":1098.34,"m200":null,"n225":37554.49,"sox":5010.92},{"d":"2025-06-06","c":1448.19,"chg":0.81,"v":9956800,"m20":1355.85,"m60":1104.53,"m200":null,"n225":37741.61,"sox":5038.06},{"d":"2025-06-09","c":1426.32,"chg":-1.51,"v":6946800,"m20":1365.46,"m60":1111.09,"m200":null,"n225":38088.57,"sox":5136.66},{"d":"2025-06-10","c":1423.09,"chg":-0.23,"v":8107200,"m20":1375.28,"m60":1117.6,"m200":null,"n225":38211.51,"sox":5242.5},{"d":"2025-06-11","c":1466.82,"chg":3.07,"v":7894800,"m20":1385.16,"m60":1124.3,"m200":null,"n225":38421.19,"sox":5232.53},{"d":"2025-06-12","c":1432.53,"chg":-2.34,"v":6244000,"m20":1393.33,"m60":1130.08,"m200":null,"n225":38173.09,"sox":5249.15},{"d":"2025-06-13","c":1430.79,"chg":-0.12,"v":6890400,"m20":1401.94,"m60":1135.9,"m200":null,"n225":37834.25,"sox":5112.24},{"d":"2025-06-16","c":1481.48,"chg":3.54,"v":7403600,"m20":1413.17,"m60":1142.08,"m200":null,"n225":38311.33,"sox":5267.3},{"d":"2025-06-17","c":1513.79,"chg":2.18,"v":11024800,"m20":1423.55,"m60":1148.99,"m200":null,"n225":38536.74,"sox":5223.65},{"d":"2025-06-18","c":1544.85,"chg":2.05,"v":7394800,"m20":1435.92,"m60":1157.19,"m200":null,"n225":38885.15,"sox":5251.02},{"d":"2025-06-19","c":1537.89,"chg":-0.45,"v":6832400,"m20":1448.25,"m60":1165.0,"m200":null,"n225":38488.34,"sox":5251.02},{"d":"2025-06-20","c":1487.94,"chg":-3.25,"v":21499600,"m20":1458.04,"m60":1171.58,"m200":null,"n225":38403.23,"sox":5211.48},{"d":"2025-06-23","c":1448.68,"chg":-2.64,"v":14038000,"m20":1463.53,"m60":1177.33,"m200":null,"n225":38354.09,"sox":5244.3},{"d":"2025-06-24","c":1476.51,"chg":1.92,"v":10266000,"m20":1468.19,"m60":1184.21,"m200":null,"n225":38790.56,"sox":5441.87},{"d":"2025-06-25","c":1528.7,"chg":3.53,"v":10671600,"m20":1472.75,"m60":1192.74,"m200":null,"n225":38942.07,"sox":5493.3},{"d":"2025-06-26","c":1556.53,"chg":1.82,"v":8791600,"m20":1476.66,"m60":1202.16,"m200":null,"n225":39584.58,"sox":5541.46},{"d":"2025-06-27","c":1586.59,"chg":1.93,"v":10658400,"m20":1482.55,"m60":1211.8,"m200":null,"n225":40150.79,"sox":5544.99},{"d":"2025-06-30","c":1577.15,"chg":-0.59,"v":6579200,"m20":1487.17,"m60":1221.09,"m200":null,"n225":40487.39,"sox":5546.54},{"d":"2025-07-01","c":1589.08,"chg":0.76,"v":6133200,"m20":1493.46,"m60":1231.17,"m200":null,"n225":39986.33,"sox":5507.5},{"d":"2025-07-02","c":1532.42,"chg":-3.57,"v":6376400,"m20":1496.29,"m60":1241.57,"m200":null,"n225":39762.48,"sox":5611.05},{"d":"2025-07-03","c":1575.41,"chg":2.81,"v":6302400,"m20":1503.24,"m60":1255.5,"m200":null,"n225":39785.9,"sox":5647.12},{"d":"2025-07-04","c":1579.64,"chg":0.27,"v":5123600,"m20":1509.81,"m60":1267.84,"m200":null,"n225":39810.88,"sox":5647.12},{"d":"2025-07-07","c":1582.87,"chg":0.2,"v":4471600,"m20":1517.64,"m60":1281.14,"m200":null,"n225":39587.68,"sox":5541.2},{"d":"2025-07-08","c":1641.01,"chg":3.67,"v":8454800,"m20":1528.53,"m60":1293.39,"m200":null,"n225":39688.81,"sox":5641.22},{"d":"2025-07-09","c":1599.02,"chg":-2.56,"v":7591600,"m20":1535.14,"m60":1305.1,"m200":null,"n225":39821.28,"sox":5665.99},{"d":"2025-07-10","c":1571.93,"chg":-1.69,"v":6897600,"m20":1542.11,"m60":1316.3,"m200":null,"n225":39646.36,"sox":5708.28},{"d":"2025-07-11","c":1544.6,"chg":-1.74,"v":10465600,"m20":1547.8,"m60":1326.73,"m200":null,"n225":39569.68,"sox":5696.29},{"d":"2025-07-14","c":1540.62,"chg":-0.26,"v":4370000,"m20":1550.76,"m60":1337.86,"m200":null,"n225":39459.62,"sox":5646.72},{"d":"2025-07-15","c":1598.77,"chg":3.77,"v":9569200,"m20":1555.01,"m60":1349.49,"m200":null,"n225":39678.02,"sox":5718.61},{"d":"2025-07-16","c":1582.62,"chg":-1.01,"v":7430000,"m20":1556.9,"m60":1361.16,"m200":null,"n225":39663.4,"sox":5696.21},{"d":"2025-07-17","c":1589.58,"chg":0.44,"v":5631200,"m20":1559.48,"m60":1373.33,"m200":null,"n225":39901.19,"sox":5737.64},{"d":"2025-07-18","c":1564.23,"chg":-1.59,"v":3647200,"m20":1563.3,"m60":1385.12,"m200":null,"n225":39819.11,"sox":5732.62},{"d":"2025-07-22","c":1552.8,"chg":-0.73,"v":3906000,"m20":1568.5,"m60":1396.2,"m200":null,"n225":39774.92,"sox":5638.71},{"d":"2025-07-23","c":1526.71,"chg":-1.68,"v":8184800,"m20":1571.01,"m60":1406.0,"m200":null,"n225":41171.32,"sox":5637.79},{"d":"2025-07-24","c":1553.55,"chg":1.76,"v":4465600,"m20":1572.26,"m60":1415.8,"m200":null,"n225":41826.34,"sox":5644.37},{"d":"2025-07-25","c":1557.52,"chg":0.26,"v":4802000,"m20":1572.31,"m60":1425.68,"m200":null,"n225":41456.23,"sox":5645.86},{"d":"2025-07-28","c":1580.38,"chg":1.47,"v":5720800,"m20":1572.0,"m60":1435.65,"m200":null,"n225":40998.27,"sox":5737.1},{"d":"2025-07-29","c":1548.33,"chg":-2.03,"v":5911200,"m20":1570.55,"m60":1444.67,"m200":null,"n225":40674.55,"sox":5739.79},{"d":"2025-07-30","c":1574.67,"chg":1.7,"v":6666400,"m20":1569.83,"m60":1454.0,"m200":null,"n225":40654.7,"sox":5787.32},{"d":"2025-07-31","c":1605.23,"chg":1.94,"v":4973200,"m20":1573.47,"m60":1464.18,"m200":null,"n225":41069.82,"sox":5607.92},{"d":"2025-08-01","c":1561.99,"chg":-2.69,"v":9068400,"m20":1572.8,"m60":1473.14,"m200":null,"n225":40799.6,"sox":5527.61},{"d":"2025-08-04","c":1629.83,"chg":4.34,"v":26478800,"m20":1575.31,"m60":1480.32,"m200":null,"n225":40290.7,"sox":5624.41},{"d":"2025-08-05","c":1710.09,"chg":4.92,"v":20054400,"m20":1581.67,"m60":1488.26,"m200":null,"n225":40549.54,"sox":5561.69},{"d":"2025-08-06","c":1683.75,"chg":-1.54,"v":9440000,"m20":1583.81,"m60":1495.87,"m200":null,"n225":40794.86,"sox":5550.3},{"d":"2025-08-07","c":1658.9,"chg":-1.48,"v":7897200,"m20":1586.8,"m60":1502.37,"m200":null,"n225":41059.15,"sox":5633.7},{"d":"2025-08-08","c":1641.01,"chg":-1.08,"v":8347600,"m20":1590.26,"m60":1508.57,"m200":null,"n225":41820.48,"sox":5678.02},{"d":"2025-08-12","c":1657.66,"chg":1.01,"v":9672000,"m20":1595.91,"m60":1515.22,"m200":null,"n225":42718.17,"sox":5840.09},{"d":"2025-08-13","c":1649.46,"chg":-0.49,"v":8150800,"m20":1601.35,"m60":1521.76,"m200":null,"n225":43274.67,"sox":5892.61},{"d":"2025-08-14","c":1652.19,"chg":0.17,"v":7007200,"m20":1604.02,"m60":1527.53,"m200":null,"n225":42649.26,"sox":5885.49},{"d":"2025-08-15","c":1711.83,"chg":3.61,"v":8412400,"m20":1610.49,"m60":1534.44,"m200":null,"n225":43378.31,"sox":5752.74},{"d":"2025-08-18","c":1731.46,"chg":1.15,"v":5534400,"m20":1617.58,"m60":1541.77,"m200":null,"n225":43714.31,"sox":5776.31},{"d":"2025-08-19","c":1743.14,"chg":0.67,"v":8600000,"m20":1626.52,"m60":1549.29,"m200":null,"n225":43546.29,"sox":5671.51},{"d":"2025-08-20","c":1672.82,"chg":-4.03,"v":10519600,"m20":1632.53,"m60":1554.85,"m200":null,"n225":42888.55,"sox":5630.82},{"d":"2025-08-21","c":1689.96,"chg":1.02,"v":5107200,"m20":1640.69,"m60":1559.96,"m200":null,"n225":42610.17,"sox":5603.26},{"d":"2025-08-22","c":1753.83,"chg":3.78,"v":9426000,"m20":1650.7,"m60":1565.24,"m200":null,"n225":42633.29,"sox":5754.46},{"d":"2025-08-25","c":1794.08,"chg":2.29,"v":7364000,"m20":1662.53,"m60":1570.5,"m200":null,"n225":42807.82,"sox":5756.3},{"d":"2025-08-26","c":1838.81,"chg":2.49,"v":7107600,"m20":1675.45,"m60":1576.67,"m200":null,"n225":42394.4,"sox":5807.92},{"d":"2025-08-27","c":1822.66,"chg":-0.88,"v":6532000,"m20":1689.17,"m60":1582.3,"m200":null,"n225":42520.27,"sox":5824.61},{"d":"2025-08-28","c":1859.93,"chg":2.04,"v":6206000,"m20":1703.43,"m60":1588.91,"m200":null,"n225":42828.79,"sox":5853.05},{"d":"2025-08-29","c":1799.55,"chg":-3.25,"v":7722800,"m20":1713.15,"m60":1594.3,"m200":null,"n225":42718.47,"sox":5668.94},{"d":"2025-09-01","c":1741.9,"chg":-3.2,"v":8249600,"m20":1722.14,"m60":1599.39,"m200":null,"n225":42188.79,"sox":5668.94},{"d":"2025-09-02","c":1740.16,"chg":-0.1,"v":3832000,"m20":1727.66,"m60":1604.26,"m200":null,"n225":42310.49,"sox":5605.46},{"d":"2025-09-03","c":1733.95,"chg":-0.36,"v":3444000,"m20":1728.85,"m60":1609.39,"m200":null,"n225":41938.89,"sox":5592.82},{"d":"2025-09-04","c":1731.46,"chg":-0.14,"v":5750400,"m20":1731.24,"m60":1614.53,"m200":null,"n225":42580.27,"sox":5667.86},{"d":"2025-09-05","c":1792.59,"chg":3.53,"v":7820000,"m20":1737.92,"m60":1619.96,"m200":null,"n225":43018.75,"sox":5761.4},{"d":"2025-09-08","c":1805.76,"chg":0.73,"v":4242800,"m20":1746.16,"m60":1626.18,"m200":null,"n225":43643.81,"sox":5809.61},{"d":"2025-09-09","c":1788.61,"chg":-0.95,"v":8786800,"m20":1752.71,"m60":1632.14,"m200":null,"n225":43459.29,"sox":5819.83},{"d":"2025-09-10","c":1943.17,"chg":8.64,"v":21254400,"m20":1767.39,"m60":1639.84,"m200":null,"n225":43837.67,"sox":5958.09},{"d":"2025-09-11","c":2102.95,"chg":8.22,"v":20457600,"m20":1789.93,"m60":1649.66,"m200":null,"n225":44372.5,"sox":5995.39},{"d":"2025-09-12","c":2084.07,"chg":-0.9,"v":10676000,"m20":1808.54,"m60":1658.64,"m200":null,"n225":44768.12,"sox":6001.74},{"d":"2025-09-16","c":2089.04,"chg":0.24,"v":6826800,"m20":1826.42,"m60":1667.83,"m200":null,"n225":44902.27,"sox":6079.22},{"d":"2025-09-17","c":1972.5,"chg":-5.58,"v":10587200,"m20":1837.89,"m60":1675.9,"m200":null,"n225":44790.38,"sox":6060.22},{"d":"2025-09-18","c":1978.46,"chg":0.3,"v":7073200,"m20":1853.17,"m60":1684.73,"m200":null,"n225":45303.43,"sox":6278.16},{"d":"2025-09-19","c":2123.82,"chg":7.35,"v":19081600,"m20":1874.87,"m60":1695.52,"m200":null,"n225":45045.81,"sox":6232.25},{"d":"2025-09-22","c":2242.85,"chg":5.6,"v":17000800,"m20":1899.32,"m60":1707.42,"m200":null,"n225":45493.66,"sox":6330.12},{"d":"2025-09-24","c":2192.16,"chg":-2.26,"v":11566400,"m20":1919.22,"m60":1718.02,"m200":null,"n225":45630.31,"sox":6297.0},{"d":"2025-09-25","c":2276.15,"chg":3.83,"v":9547200,"m20":1941.09,"m60":1729.51,"m200":null,"n225":45754.93,"sox":6284.67},{"d":"2025-09-26","c":2225.7,"chg":-2.22,"v":7902800,"m20":1961.24,"m60":1740.32,"m200":null,"n225":45354.99,"sox":6305.05},{"d":"2025-09-29","c":2263.85,"chg":1.71,"v":5797200,"m20":1981.43,"m60":1751.57,"m200":null,"n225":45043.75,"sox":6315.11},{"d":"2025-09-30","c":2239.92,"chg":-1.06,"v":4142400,"m20":2003.45,"m60":1763.36,"m200":null,"n225":44932.63,"sox":6369.82},{"d":"2025-10-01","c":2229.2,"chg":-0.48,"v":4562800,"m20":2027.82,"m60":1774.25,"m200":null,"n225":44550.85,"sox":6500.28},{"d":"2025-10-02","c":2282.3,"chg":2.38,"v":6749600,"m20":2054.93,"m60":1785.97,"m200":null,"n225":44936.73,"sox":6626.38},{"d":"2025-10-03","c":2298.26,"chg":0.7,"v":5408000,"m20":2083.14,"m60":1797.89,"m200":null,"n225":45769.5,"sox":6583.74},{"d":"2025-10-06","c":2418.43,"chg":5.23,"v":9890000,"m20":2117.49,"m60":1810.85,"m200":null,"n225":47944.76,"sox":6774.06},{"d":"2025-10-07","c":2404.72,"chg":-0.57,"v":7589600,"m20":2148.1,"m60":1824.27,"m200":null,"n225":47950.88,"sox":6634.76},{"d":"2025-10-08","c":2468.3,"chg":2.64,"v":5630000,"m20":2181.22,"m60":1839.21,"m200":null,"n225":47734.99,"sox":6860.2},{"d":"2025-10-09","c":2576.75,"chg":4.39,"v":10015200,"m20":2220.63,"m60":1856.42,"m200":null,"n225":48580.44,"sox":6840.2},{"d":"2025-10-10","c":2480.76,"chg":-3.73,"v":8714000,"m20":2247.51,"m60":1872.09,"m200":null,"n225":48088.8,"sox":6407.6},{"d":"2025-10-14","c":2437.88,"chg":-1.73,"v":10946400,"m20":2264.26,"m60":1886.07,"m200":null,"n225":46847.32,"sox":6570.33},{"d":"2025-10-15","c":2545.59,"chg":4.42,"v":6521200,"m20":2287.33,"m60":1902.12,"m200":null,"n225":47672.67,"sox":6767.06},{"d":"2025-10-16","c":2605.42,"chg":2.35,"v":5290800,"m20":2313.15,"m60":1919.05,"m200":null,"n225":48277.74,"sox":6800.02},{"d":"2025-10-17","c":2508.19,"chg":-3.73,"v":5482000,"m20":2339.94,"m60":1934.78,"m200":null,"n225":47582.15,"sox":6777.98},{"d":"2025-10-20","c":2544.34,"chg":1.44,"v":5052000,"m20":2368.23,"m60":1951.31,"m200":null,"n225":49185.5,"sox":6885.03},{"d":"2025-10-21","c":2493.23,"chg":-2.01,"v":5941600,"m20":2386.7,"m60":1967.42,"m200":null,"n225":49316.06,"sox":6839.27},{"d":"2025-10-22","c":2534.37,"chg":1.65,"v":9929600,"m20":2401.28,"m60":1983.76,"m200":1431.53,"n225":49307.79,"sox":6677.57},{"d":"2025-10-23","c":2409.7,"chg":-4.92,"v":7617600,"m20":2412.15,"m60":1997.97,"m200":1438.01,"n225":48641.61,"sox":6847.39},{"d":"2025-10-24","c":2620.38,"chg":8.74,"v":10394000,"m20":2429.36,"m60":2015.3,"m200":1445.43,"n225":49299.65,"sox":6976.94},{"d":"2025-10-27","c":2706.4,"chg":3.28,"v":8488800,"m20":2453.4,"m60":2034.6,"m200":1453.27,"n225":50512.32,"sox":7167.98},{"d":"2025-10-28","c":3150.19,"chg":16.4,"v":41680800,"m20":2497.72,"m60":2060.86,"m200":1463.11,"n225":50219.18,"sox":7194.71},{"d":"2025-10-29","c":3384.56,"chg":7.44,"v":31979600,"m20":2554.95,"m60":2090.52,"m200":1474.05,"n225":51307.65,"sox":7327.93},{"d":"2025-10-30","c":3389.54,"chg":0.15,"v":24177200,"m20":2612.97,"m60":2120.98,"m200":1484.61,"n225":51325.61,"sox":7216.0},{"d":"2025-10-31","c":3643.85,"chg":7.5,"v":44395200,"m20":2681.04,"m60":2154.54,"m200":1496.64,"n225":52411.34,"sox":7228.66},{"d":"2025-11-04","c":3579.03,"chg":-1.78,"v":106704000,"m20":2745.08,"m60":2185.69,"m200":1508.45,"n225":51497.2,"sox":6979.57},{"d":"2025-11-05","c":3365.86,"chg":-5.96,"v":20245600,"m20":2792.45,"m60":2213.73,"m200":1519.3,"n225":50212.27,"sox":7190.27},{"d":"2025-11-06","c":3454.37,"chg":2.63,"v":10412000,"m20":2844.94,"m60":2243.65,"m200":1530.96,"n225":50883.68,"sox":7018.39},{"d":"2025-11-07","c":3196.32,"chg":-7.47,"v":17132400,"m20":2881.34,"m60":2269.57,"m200":1541.42,"n225":50276.37,"sox":6947.36},{"d":"2025-11-10","c":3249.92,"chg":1.68,"v":10682000,"m20":2914.99,"m60":2296.11,"m200":1552.11,"n225":50911.76,"sox":7156.95},{"d":"2025-11-11","c":3334.69,"chg":2.61,"v":11765600,"m20":2957.69,"m60":2324.2,"m200":1563.25,"n225":50842.93,"sox":6979.7},{"d":"2025-11-12","c":3416.97,"chg":2.47,"v":9166000,"m20":3006.65,"m60":2353.61,"m200":1574.47,"n225":51063.31,"sox":7082.13},{"d":"2025-11-13","c":3395.78,"chg":-0.62,"v":7166800,"m20":3049.16,"m60":2381.68,"m200":1585.41,"n225":51281.83,"sox":6818.74},{"d":"2025-11-14","c":3107.81,"chg":-8.48,"v":10881600,"m20":3074.28,"m60":2404.62,"m200":1594.7,"n225":50376.53,"sox":6811.2},{"d":"2025-11-17","c":3307.27,"chg":6.42,"v":9643600,"m20":3114.23,"m60":2430.68,"m200":1604.96,"n225":50323.91,"sox":6705.74},{"d":"2025-11-18","c":3026.78,"chg":-8.48,"v":9812000,"m20":3138.35,"m60":2453.25,"m200":1613.79,"n225":48702.98,"sox":6551.03},{"d":"2025-11-19","c":2902.12,"chg":-4.12,"v":10204800,"m20":3158.8,"m60":2473.45,"m200":1622.37,"n225":48537.7,"sox":6670.03},{"d":"2025-11-20","c":3125.26,"chg":7.69,"v":14748400,"m20":3188.34,"m60":2496.31,"m200":1632.26,"n225":49823.94,"sox":6352.07},{"d":"2025-11-21","c":2824.83,"chg":-9.61,"v":12022800,"m20":3209.1,"m60":2513.49,"m200":1640.6,"n225":48625.88,"sox":6406.43},{"d":"2025-11-25","c":2824.83,"chg":0.0,"v":9582400,"m20":3219.32,"m60":2529.92,"m200":1649.02,"n225":48659.52,"sox":6714.18},{"d":"2025-11-26","c":2718.86,"chg":-3.75,"v":14691600,"m20":3219.94,"m60":2544.86,"m200":1656.93,"n225":49559.07,"sox":6899.46},{"d":"2025-11-27","c":2854.75,"chg":5.0,"v":8399200,"m20":3205.17,"m60":2561.44,"m200":1665.81,"n225":50167.1,"sox":6899.46},{"d":"2025-11-28","c":2961.95,"chg":3.76,"v":7444400,"m20":3184.04,"m60":2580.81,"m200":1675.05,"n225":50253.91,"sox":7025.15},{"d":"2025-12-01","c":2822.33,"chg":-4.71,"v":8311200,"m20":3155.68,"m60":2598.82,"m200":1684.46,"n225":49303.28,"sox":7020.53},{"d":"2025-12-02","c":2784.94,"chg":-1.32,"v":4622800,"m20":3112.73,"m60":2616.23,"m200":1693.84,"n225":49303.45,"sox":7149.47},{"d":"2025-12-03","c":2943.26,"chg":5.68,"v":7491200,"m20":3080.94,"m60":2636.39,"m200":1703.94,"n225":49864.68,"sox":7280.51},{"d":"2025-12-04","c":2964.45,"chg":0.72,"v":7314400,"m20":3060.87,"m60":2656.94,"m200":1714.17,"n225":51028.42,"sox":7215.97},{"d":"2025-12-05","c":3167.65,"chg":6.85,"v":14627600,"m20":3046.54,"m60":2679.86,"m200":1725.49,"n225":50491.87,"sox":7294.84},{"d":"2025-12-08","c":3176.37,"chg":0.28,"v":9384400,"m20":3045.54,"m60":2702.7,"m200":1736.66,"n225":50581.94,"sox":7375.22},{"d":"2025-12-09","c":3223.74,"chg":1.49,"v":9989200,"m20":3044.23,"m60":2726.62,"m200":1748.16,"n225":50655.1,"sox":7372.51},{"d":"2025-12-10","c":3143.96,"chg":-2.47,"v":7267200,"m20":3034.7,"m60":2746.63,"m200":1759.35,"n225":50602.8,"sox":7467.49},{"d":"2025-12-11","c":3161.41,"chg":0.56,"v":6916000,"m20":3021.92,"m60":2764.27,"m200":1770.65,"n225":50148.82,"sox":7411.48},{"d":"2025-12-12","c":3180.11,"chg":0.59,"v":6038400,"m20":3011.13,"m60":2782.54,"m200":1781.96,"n225":50836.55,"sox":7033.57},{"d":"2025-12-15","c":2964.45,"chg":-6.78,"v":10232400,"m20":3003.97,"m60":2797.13,"m200":1792.3,"n225":50168.11,"sox":6990.41},{"d":"2025-12-16","c":2836.05,"chg":-4.33,"v":7801600,"m20":2980.4,"m60":2811.52,"m200":1801.75,"n225":49383.29,"sox":6958.44},{"d":"2025-12-17","c":2907.1,"chg":2.51,"v":6935600,"m20":2974.42,"m60":2827.0,"m200":1811.76,"n225":49512.28,"sox":6695.31},{"d":"2025-12-18","c":2781.2,"chg":-4.33,"v":6519600,"m20":2968.37,"m60":2837.96,"m200":1821.04,"n225":49001.5,"sox":6863.63},{"d":"2025-12-19","c":2904.61,"chg":4.44,"v":9317200,"m20":2957.34,"m60":2848.99,"m200":1830.63,"n225":49507.21,"sox":7067.87},{"d":"2025-12-22","c":3054.2,"chg":5.15,"v":7869200,"m20":2968.81,"m60":2863.35,"m200":1840.89,"n225":50402.39,"sox":7145.57},{"d":"2025-12-23","c":3135.23,"chg":2.65,"v":6042800,"m20":2984.33,"m60":2877.67,"m200":1851.21,"n225":50412.87,"sox":7184.54},{"d":"2025-12-24","c":3308.51,"chg":5.53,"v":8005600,"m20":3013.81,"m60":2895.72,"m200":1862.66,"n225":50344.1,"sox":7204.37},{"d":"2025-12-25","c":3224.99,"chg":-2.52,"v":3931600,"m20":3032.33,"m60":2911.74,"m200":1873.6,"n225":50407.79,"sox":7204.37},{"d":"2025-12-26","c":3301.03,"chg":2.36,"v":4364800,"m20":3049.28,"m60":2929.42,"m200":1884.94,"n225":50750.39,"sox":7207.64},{"d":"2025-12-29","c":3304.03,"chg":0.09,"v":5526200,"m20":3073.36,"m60":2947.34,"m200":1896.3,"n225":50526.92,"sox":7178.27},{"d":"2025-12-30","c":3356.38,"chg":1.58,"v":5688800,"m20":3101.94,"m60":2965.24,"m200":1907.7,"n225":50339.48,"sox":7169.1},{"d":"2026-01-05","c":3569.3,"chg":6.34,"v":11338800,"m20":3133.24,"m60":2986.42,"m200":1920.38,"n225":51832.8,"sox":7446.45},{"d":"2026-01-06","c":3496.5,"chg":-2.04,"v":8942200,"m20":3159.84,"m60":3004.39,"m200":1932.71,"n225":52518.08,"sox":7650.93},{"d":"2026-01-07","c":3601.22,"chg":2.99,"v":11009800,"m20":3181.52,"m60":3024.33,"m200":1945.39,"n225":51961.98,"sox":7574.87},{"d":"2026-01-08","c":3416.22,"chg":-5.14,"v":7677000,"m20":3193.51,"m60":3040.13,"m200":1957.04,"n225":51117.26,"sox":7436.1},{"d":"2026-01-09","c":3347.91,"chg":-2.0,"v":8279200,"m20":3199.72,"m60":3052.98,"m200":1968.37,"n225":51939.89,"sox":7638.78},{"d":"2026-01-13","c":3625.15,"chg":8.28,"v":10435000,"m20":3223.78,"m60":3072.06,"m200":1980.94,"n225":53549.16,"sox":7747.99},{"d":"2026-01-14","c":3707.93,"chg":2.28,"v":8883200,"m20":3251.11,"m60":3093.22,"m200":1993.98,"n225":54341.23,"sox":7701.47},{"d":"2026-01-15","c":3730.87,"chg":0.62,"v":6927400,"m20":3278.64,"m60":3112.98,"m200":2007.38,"n225":54110.5,"sox":7837.3},{"d":"2026-01-16","c":3906.89,"chg":4.72,"v":13115600,"m20":3325.77,"m60":3134.67,"m200":2021.57,"n225":53936.17,"sox":7927.41},{"d":"2026-01-19","c":3904.89,"chg":-0.05,"v":7086800,"m20":3379.21,"m60":3157.95,"m200":2035.62,"n225":53583.57,"sox":7927.41},{"d":"2026-01-20","c":3955.26,"chg":1.29,"v":8149400,"m20":3431.62,"m60":3181.46,"m200":2049.88,"n225":52991.1,"sox":7794.19},{"d":"2026-01-21","c":4147.24,"chg":4.85,"v":12413800,"m20":3499.92,"m60":3209.03,"m200":2065.3,"n225":52774.64,"sox":8042.07},{"d":"2026-01-22","c":4261.42,"chg":2.75,"v":11708800,"m20":3567.76,"m60":3237.81,"m200":2081.52,"n225":53688.89,"sox":8055.17},{"d":"2026-01-23","c":4130.78,"chg":-3.07,"v":13539000,"m20":3621.59,"m60":3266.5,"m200":2097.22,"n225":53846.87,"sox":7957.93},{"d":"2026-01-26","c":3949.77,"chg":-4.38,"v":10499600,"m20":3662.31,"m60":3288.65,"m200":2111.93,"n225":52885.25,"sox":7927.04},{"d":"2026-01-27","c":3989.16,"chg":1.0,"v":8292000,"m20":3696.35,"m60":3310.03,"m200":2126.77,"n225":53333.54,"sox":8117.18},{"d":"2026-01-28","c":4113.83,"chg":3.13,"v":9035200,"m20":3740.79,"m60":3326.09,"m200":2142.42,"n225":53358.71,"sox":8306.74},{"d":"2026-01-29","c":4117.32,"chg":0.08,"v":9005400,"m20":3781.6,"m60":3338.31,"m200":2158.47,"n225":53375.6,"sox":8320.39},{"d":"2026-01-30","c":4103.35,"chg":-0.34,"v":7316200,"m20":3821.57,"m60":3350.2,"m200":2175.29,"n225":53322.85,"sox":7998.47},{"d":"2026-02-02","c":3854.53,"chg":-6.06,"v":11092200,"m20":3846.48,"m60":3353.72,"m200":2190.36,"n225":52655.18,"sox":8134.49},{"d":"2026-02-03","c":4184.13,"chg":8.55,"v":13475400,"m20":3877.22,"m60":3363.8,"m200":2207.36,"n225":54720.66,"sox":7966.33},{"d":"2026-02-04","c":3590.25,"chg":-14.19,"v":36454800,"m20":3881.91,"m60":3367.54,"m200":2220.78,"n225":54293.36,"sox":7619.16},{"d":"2026-02-05","c":3547.86,"chg":-1.18,"v":15209000,"m20":3879.24,"m60":3369.1,"m200":2234.03,"n225":53818.04,"sox":7614.64},{"d":"2026-02-06","c":3532.9,"chg":-0.42,"v":11399800,"m20":3885.07,"m60":3374.71,"m200":2247.2,"n225":54253.68,"sox":8048.62},{"d":"2026-02-09","c":3886.44,"chg":10.01,"v":18536400,"m20":3912.0,"m60":3385.32,"m200":2262.04,"n225":56363.94,"sox":8162.58},{"d":"2026-02-10","c":3948.28,"chg":1.59,"v":11975800,"m20":3928.15,"m60":3395.54,"m200":2277.42,"n225":57650.54,"sox":8107.13},{"d":"2026-02-12","c":4240.48,"chg":7.4,"v":15054200,"m20":3954.78,"m60":3409.27,"m200":2294.11,"n225":57639.84,"sox":8084.7},{"d":"2026-02-13","c":4308.3,"chg":1.6,"v":13513800,"m20":3983.65,"m60":3424.48,"m200":2311.24,"n225":56941.97,"sox":8137.86},{"d":"2026-02-16","c":4378.11,"chg":1.62,"v":11148600,"m20":4007.21,"m60":3445.65,"m200":2328.84,"n225":56806.41,"sox":8137.86},{"d":"2026-02-17","c":4460.38,"chg":1.88,"v":8790400,"m20":4034.99,"m60":3464.87,"m200":2346.85,"n225":56566.49,"sox":8136.05},{"d":"2026-02-18","c":4654.36,"chg":4.35,"v":12739600,"m20":4069.94,"m60":3491.99,"m200":2365.69,"n225":57143.84,"sox":8214.35},{"d":"2026-02-19","c":4805.95,"chg":3.26,"v":11236200,"m20":4102.88,"m60":3523.72,"m200":2385.02,"n225":57467.83,"sox":8173.3},{"d":"2026-02-20","c":4566.1,"chg":-4.99,"v":10666600,"m20":4118.11,"m60":3547.74,"m200":2403.02,"n225":56825.7,"sox":8260.42},{"d":"2026-02-24","c":4928.61,"chg":7.94,"v":13780200,"m20":4158.01,"m60":3582.8,"m200":2422.84,"n225":57321.09,"sox":8332.34},{"d":"2026-02-25","c":4812.93,"chg":-2.35,"v":20823000,"m20":4201.16,"m60":3615.94,"m200":2442.0,"n225":58583.12,"sox":8467.43},{"d":"2026-02-26","c":4636.91,"chg":-3.66,"v":18227200,"m20":4233.55,"m60":3647.9,"m200":2460.15,"n225":58753.39,"sox":8197.26},{"d":"2026-02-27","c":4755.58,"chg":2.56,"v":38499200,"m20":4265.64,"m60":3679.58,"m200":2478.85,"n225":58850.27,"sox":8098.37},{"d":"2026-03-02","c":4671.31,"chg":-1.77,"v":12241400,"m20":4293.34,"m60":3708.07,"m200":2497.24,"n225":58057.24,"sox":8137.36},{"d":"2026-03-03","c":4297.33,"chg":-8.01,"v":12670000,"m20":4303.04,"m60":3732.66,"m200":2513.6,"n225":56279.05,"sox":7764.88},{"d":"2026-03-04","c":3964.23,"chg":-7.75,"v":16242800,"m20":4308.52,"m60":3752.31,"m200":2527.43,"n225":54245.54,"sox":7914.48},{"d":"2026-03-05","c":4038.53,"chg":1.87,"v":20895400,"m20":4301.24,"m60":3770.57,"m200":2541.45,"n225":55278.06,"sox":7821.76},{"d":"2026-03-06","c":3929.33,"chg":-2.7,"v":11368600,"m20":4318.2,"m60":3786.65,"m200":2554.96,"n225":55620.84,"sox":7514.74},{"d":"2026-03-09","c":3609.2,"chg":-8.15,"v":16620000,"m20":4321.26,"m60":3794.01,"m200":2566.66,"n225":52728.72,"sox":7810.4},{"d":"2026-03-10","c":3905.89,"chg":8.22,"v":11301600,"m20":4339.91,"m60":3806.17,"m200":2579.85,"n225":54248.39,"sox":7865.12},{"d":"2026-03-11","c":3887.94,"chg":-0.46,"v":16836000,"m20":4339.99,"m60":3817.24,"m200":2592.99,"n225":55025.37,"sox":7914.57},{"d":"2026-03-12","c":3822.62,"chg":-1.68,"v":11878600,"m20":4333.7,"m60":3828.55,"m200":2605.82,"n225":54452.96,"sox":7643.17},{"d":"2026-03-13","c":3916.36,"chg":2.45,"v":10810600,"m20":4317.5,"m60":3841.13,"m200":2618.87,"n225":53819.61,"sox":7646.64},{"d":"2026-03-16","c":4063.46,"chg":3.76,"v":12511600,"m20":4305.26,"m60":3855.85,"m200":2632.7,"n225":53751.15,"sox":7796.24},{"d":"2026-03-17","c":4237.99,"chg":4.3,"v":14451000,"m20":4298.25,"m60":3877.08,"m200":2647.44,"n225":53700.39,"sox":7836.83},{"d":"2026-03-18","c":4229.01,"chg":-0.21,"v":10863400,"m20":4286.68,"m60":3900.29,"m200":2662.12,"n225":55239.4,"sox":7795.13},{"d":"2026-03-19","c":4122.8,"chg":-2.51,"v":10781800,"m20":4260.1,"m60":3920.55,"m200":2676.04,"n225":53372.53,"sox":7863.3},{"d":"2026-03-23","c":3759.79,"chg":-8.8,"v":10638600,"m20":4207.8,"m60":3936.86,"m200":2687.92,"n225":51515.49,"sox":7773.13},{"d":"2026-03-24","c":3906.89,"chg":3.91,"v":10483200,"m20":4174.84,"m60":3953.57,"m200":2700.27,"n225":52252.28,"sox":7872.71},{"d":"2026-03-25","c":4227.52,"chg":8.21,"v":10641400,"m20":4139.78,"m60":3973.12,"m200":2714.02,"n225":53749.62,"sox":7967.75},{"d":"2026-03-26","c":4218.54,"chg":-0.21,"v":9377400,"m20":4110.06,"m60":3991.18,"m200":2727.76,"n225":53603.65,"sox":7585.87},{"d":"2026-03-27","c":4123.3,"chg":-2.26,"v":9571200,"m20":4084.38,"m60":4004.76,"m200":2740.96,"n225":53373.07,"sox":7457.67},{"d":"2026-03-30","c":3884.51,"chg":-5.79,"v":10553400,"m20":4040.83,"m60":4015.75,"m200":2753.06,"n225":51885.85,"sox":7142.33},{"d":"2026-03-31","c":3682.7,"chg":-5.2,"v":12519400,"m20":3991.4,"m60":4022.11,"m200":2764.1,"n225":51063.72,"sox":7588.2},{"d":"2026-04-01","c":4031.38,"chg":9.47,"v":11523200,"m20":3978.1,"m60":4034.24,"m200":2777.07,"n225":53739.68,"sox":7802.31},{"d":"2026-04-02","c":3884.02,"chg":-3.66,"v":10893400,"m20":3974.09,"m60":4043.03,"m200":2789.25,"n225":52463.27,"sox":7833.39},{"d":"2026-04-03","c":4101.32,"chg":5.59,"v":8173000,"m20":3977.23,"m60":4051.9,"m200":2802.63,"n225":53123.49,"sox":7833.39},{"d":"2026-04-06","c":4273.17,"chg":4.19,"v":9976600,"m20":3994.42,"m60":4064.84,"m200":2816.88,"n225":53413.68,"sox":7916.11},{"d":"2026-04-07","c":4355.09,"chg":1.92,"v":11995600,"m20":4031.71,"m60":4077.41,"m200":2831.32,"n225":53429.56,"sox":8003.87},{"d":"2026-04-08","c":4892.61,"chg":12.34,"v":16768000,"m20":4081.05,"m60":4102.01,"m200":2848.62,"n225":56308.42,"sox":8510.92},{"d":"2026-04-09","c":4900.6,"chg":0.16,"v":14423600,"m20":4131.68,"m60":4127.89,"m200":2865.97,"n225":55895.32,"sox":8689.53},{"d":"2026-04-10","c":4939.57,"chg":0.8,"v":12564600,"m20":4187.53,"m60":4149.8,"m200":2883.26,"n225":56924.11,"sox":8889.83},{"d":"2026-04-13","c":4688.79,"chg":-5.08,"v":12682000,"m20":4226.15,"m60":4166.14,"m200":2899.13,"n225":56502.77,"sox":9039.52},{"d":"2026-04-14","c":4953.06,"chg":5.64,"v":11236000,"m20":4270.63,"m60":4186.51,"m200":2916.17,"n225":57877.39,"sox":9224.12},{"d":"2026-04-15","c":4685.8,"chg":-5.4,"v":15183200,"m20":4293.02,"m60":4199.5,"m200":2931.91,"n225":58134.24,"sox":9239.29},{"d":"2026-04-16","c":4781.71,"chg":2.05,"v":8920800,"m20":4320.66,"m60":4214.11,"m200":2948.38,"n225":59518.34,"sox":9329.35},{"d":"2026-04-17","c":4613.36,"chg":-3.52,"v":7428000,"m20":4345.19,"m60":4225.08,"m200":2964.21,"n225":58475.9,"sox":9555.88},{"d":"2026-04-20","c":4783.21,"chg":3.68,"v":8498400,"m20":4396.36,"m60":4235.68,"m200":2980.74,"n225":58824.89,"sox":9599.21},{"d":"2026-04-21","c":5275.27,"chg":10.29,"v":16218200,"m20":4464.78,"m60":4252.58,"m200":2999.47,"n225":59349.17,"sox":9647.21},{"d":"2026-04-22","c":5594.98,"chg":6.06,"v":15192400,"m20":4533.15,"m60":4276.98,"m200":3019.66,"n225":59585.86,"sox":9909.27},{"d":"2026-04-23","c":5562.51,"chg":-0.58,"v":12833400,"m20":4600.35,"m60":4303.86,"m200":3039.54,"n225":59140.23,"sox":10078.57},{"d":"2026-04-24","c":6264.38,"chg":12.62,"v":22157200,"m20":4707.4,"m60":4341.78,"m200":3062.98,"n225":59716.18,"sox":10513.66},{"d":"2026-04-27","c":6329.32,"chg":1.04,"v":18249600,"m20":4829.64,"m60":4378.7,"m200":3086.68,"n225":60537.36,"sox":10408.04},{"d":"2026-04-28","c":6274.37,"chg":-0.87,"v":11627800,"m20":4959.23,"m60":4414.65,"m200":3110.39,"n225":59917.46,"sox":10035.58},{"d":"2026-04-30","c":6733.96,"chg":7.32,"v":16869600,"m20":5094.35,"m60":4458.5,"m200":3136.18,"n225":59284.92,"sox":10503.7},{"d":"2026-05-01","c":6681.5,"chg":-0.78,"v":10201200,"m20":5234.23,"m60":4505.61,"m200":3161.69,"n225":59513.12,"sox":10595.34},{"d":"2026-05-07","c":8180.16,"chg":22.43,"v":23173600,"m20":5438.17,"m60":4572.21,"m200":3194.68,"n225":62833.84,"sox":11160.99},{"d":"2026-05-08","c":7750.55,"chg":-5.25,"v":21369400,"m20":5612.04,"m60":4641.55,"m200":3225.23,"n225":62713.65,"sox":11775.5},{"d":"2026-05-11","c":7820.48,"chg":0.9,"v":17088400,"m20":5785.31,"m60":4712.76,"m200":3256.33,"n225":62417.88,"sox":12081.04},{"d":"2026-05-12","c":8267.58,"chg":5.72,"v":44586200,"m20":5954.06,"m60":4791.67,"m200":3289.81,"n225":62742.57,"sox":11717.26},{"d":"2026-05-13","c":8522.35,"chg":3.08,"v":17374200,"m20":6135.15,"m60":4868.94,"m200":3324.7,"n225":63272.11,"sox":12017.98},{"d":"2026-05-14","c":8472.4,"chg":-0.59,"v":17947400,"m20":6311.79,"m60":4944.34,"m200":3359.36,"n225":62654.05,"sox":12073.78},{"d":"2026-05-15","c":7822.98,"chg":-7.67,"v":16615800,"m20":6468.5,"m60":5004.05,"m200":3390.48,"n225":61409.29,"sox":11588.46},{"d":"2026-05-18","c":7810.49,"chg":-0.16,"v":13520600,"m20":6611.37,"m60":5062.42,"m200":3421.62,"n225":60815.95,"sox":11302.52},{"d":"2026-05-19","c":7653.13,"chg":-2.01,"v":13371400,"m20":6759.73,"m60":5117.0,"m200":3451.94,"n225":60550.59,"sox":11305.5},{"d":"2026-05-20","c":7812.99,"chg":2.09,"v":13725600,"m20":6911.3,"m60":5172.88,"m200":3483.18,"n225":59804.41,"sox":11813.29},{"d":"2026-05-21","c":8929.49,"chg":14.29,"v":18249800,"m20":7127.11,"m60":5244.13,"m200":3520.07,"n225":61684.14,"sox":11964.08},{"d":"2026-05-22","c":9616.37,"chg":7.69,"v":17381000,"m20":7368.76,"m60":5324.31,"m200":3560.51,"n225":63339.07,"sox":12202.54},{"d":"2026-05-25","c":10455.62,"chg":8.73,"v":15256400,"m20":7627.78,"m60":5422.46,"m200":3605.02,"n225":65158.19,"sox":12202.54},{"d":"2026-05-26","c":10473.1,"chg":0.17,"v":16166600,"m20":7871.69,"m60":5514.87,"m200":3649.6,"n225":64996.09,"sox":12876.91},{"d":"2026-05-27","c":10203.34,"chg":-2.58,"v":14980800,"m20":8103.73,"m60":5604.71,"m200":3692.72,"n225":64999.41,"sox":12702.19},{"d":"2026-05-28","c":9861.15,"chg":-3.35,"v":16774200,"m20":8283.57,"m60":5691.78,"m200":3734.28,"n225":64693.12,"sox":12829.14},{"d":"2026-05-29","c":11489.69,"chg":16.51,"v":20328200,"m20":8541.58,"m60":5804.02,"m200":3783.86,"n225":66329.5,"sox":12829.38},{"d":"2026-06-01","c":10887.73,"chg":-5.24,"v":20153200,"m20":8772.25,"m60":5907.63,"m200":3830.27,"n225":66934.33,"sox":12965.65},{"d":"2026-06-02","c":10558.03,"chg":-3.03,"v":16169600,"m20":8963.46,"m60":6011.97,"m200":3875.25,"n225":66734.24,"sox":13726.27},{"d":"2026-06-03","c":10960.17,"chg":3.81,"v":13756600,"m20":9177.39,"m60":6128.57,"m200":3921.9,"n225":68402.13,"sox":13916.96},{"d":"2026-06-04","c":10068.47,"chg":-8.14,"v":12635600,"m20":9271.81,"m60":6229.07,"m200":3963.69,"n225":67470.69,"sox":13617.5},{"d":"2026-06-05","c":9371.59,"chg":-6.92,"v":16331000,"m20":9352.86,"m60":6319.77,"m200":4002.13,"n225":66588.12,"sox":12220.76},{"d":"2026-06-08","c":8522.35,"chg":-9.06,"v":15415600,"m20":9387.95,"m60":6401.66,"m200":4036.45,"n225":64024.6,"sox":12906.69},{"d":"2026-06-09","c":9289.17,"chg":9.0,"v":19172600,"m20":9439.03,"m60":6491.38,"m200":4074.69,"n225":65416.63,"sox":12657.81},{"d":"2026-06-10","c":8692.2,"chg":-6.43,"v":16223000,"m20":9447.52,"m60":6571.45,"m200":4109.86,"n225":64179.27,"sox":12206.46},{"d":"2026-06-11","c":9096.84,"chg":4.66,"v":16895600,"m20":9478.75,"m60":6659.35,"m200":4147.1,"n225":64217.27,"sox":13171.44},{"d":"2026-06-12","c":9543.94,"chg":4.91,"v":19100800,"m20":9564.79,"m60":6753.15,"m200":4186.56,"n225":66020.04,"sox":13371.47},{"d":"2026-06-15","c":11364.8,"chg":19.08,"v":19633200,"m20":9742.51,"m60":6874.84,"m200":4234.82,"n225":69317.5,"sox":14099.62},{"d":"2026-06-16","c":11212.44,"chg":-1.34,"v":18679000,"m20":9920.47,"m60":6991.08,"m200":4282.23,"n225":69404.5,"sox":13294.22},{"d":"2026-06-17","c":11989.24,"chg":6.93,"v":18116200,"m20":10129.29,"m60":7120.41,"m200":4333.46,"n225":69902.25,"sox":13477.07},{"d":"2026-06-18","c":12845.97,"chg":7.15,"v":22983400,"m20":10325.11,"m60":7265.8,"m200":4389.32,"n225":71053.49,"sox":14341.78},{"d":"2026-06-19","c":12268.99,"chg":-4.49,"v":22397600,"m20":10457.74,"m60":7407.62,"m200":4442.22,"n225":71250.06,"sox":14341.78},{"d":"2026-06-22","c":13200.66,"chg":7.59,"v":21411600,"m20":10594.99,"m60":7562.52,"m200":4499.45,"n225":72353.96,"sox":14634.72},{"d":"2026-06-23","c":12181.57,"chg":-7.72,"v":20186400,"m20":10680.42,"m60":7695.08,"m200":4551.39,"n225":69788.38,"sox":13482.51},{"d":"2026-06-24","c":12381.39,"chg":1.64,"v":21339800,"m20":10789.32,"m60":7831.13,"m200":4604.1,"n225":69174.97,"sox":13458.2},{"d":"2026-06-25","c":13173.18,"chg":6.4,"v":17134000,"m20":10954.92,"m60":7981.96,"m200":4660.86,"n225":72366.34,"sox":13940.87},{"d":"2026-06-26","c":11989.24,"chg":-8.99,"v":20716800,"m20":10979.9,"m60":8117.04,"m200":4711.5,"n225":69360.88,"sox":13203.57},{"d":"2026-06-29","c":11839.38,"chg":-1.25,"v":20583600,"m20":11027.48,"m60":8252.99,"m200":4761.7,"n225":69468.11,"sox":13709.66},{"d":"2026-06-30","c":11896.83,"chg":0.49,"v":14984200,"m20":11094.42,"m60":8384.08,"m200":4812.48,"n225":70062.32,"sox":14246.96},{"d":"2026-07-01","c":12880.94,"chg":8.27,"v":23206200,"m20":11190.46,"m60":8534.03,"m200":4868.18,"n225":70474.96,"sox":13353.28},{"d":"2026-07-02","c":11699.5,"chg":-9.17,"v":15442800,"m20":11272.01,"m60":8660.66,"m200":4918.01,"n225":68733.15,"sox":12626.22},{"d":"2026-07-03","c":11662.04,"chg":-0.32,"v":17446800,"m20":11386.53,"m60":8783.81,"m200":4967.66,"n225":69744.07,"sox":12626.22},{"d":"2026-07-06","c":10685.41,"chg":-8.37,"v":13448600,"m20":11494.69,"m60":8889.32,"m200":5012.13,"n225":69737.69,"sox":12900.14},{"d":"2026-07-07","c":9938.58,"chg":-6.99,"v":15485000,"m20":11527.16,"m60":8973.42,"m200":5052.79,"n225":68256.96,"sox":12300.52},{"d":"2026-07-08","c":9541.44,"chg":-4.0,"v":17900200,"m20":11569.62,"m60":9050.76,"m200":5091.55,"n225":66819.05,"sox":12574.97},{"d":"2026-07-09","c":9751.25,"chg":2.2,"v":15785400,"m20":11602.34,"m60":9130.96,"m200":5130.59,"n225":67743.85,"sox":12960.0},{"d":"2026-07-10","c":10140.9,"chg":4.0,"v":12595600,"m20":11632.19,"m60":9221.83,"m200":5170.78,"n225":68557.73,"sox":12967.16},{"d":"2026-07-13","c":9336.62,"chg":-7.93,"v":15334600,"m20":11530.78,"m60":9294.88,"m200":5207.05,"n225":67242.73,"sox":12347.78},{"d":"2026-07-14","c":8981.94,"chg":-3.8,"v":20797800,"m20":11419.25,"m60":9366.49,"m200":5241.51,"n225":67743.5,"sox":12661.93},{"d":"2026-07-15","c":9661.33,"chg":7.56,"v":17315000,"m20":11302.86,"m60":9447.81,"m200":5279.96,"n225":68751.51,"sox":12398.89},{"d":"2026-07-16","c":8694.7,"chg":-10.01,"v":15167000,"m20":11095.29,"m60":9515.84,"m200":5313.54,"n225":66835.54,"sox":11867.5},{"d":"2026-07-17","c":7835.47,"chg":-9.88,"v":24206600,"m20":10873.62,"m60":9566.71,"m200":5342.09,"n225":64141.12,"sox":11673.89},{"d":"2026-07-21","c":8699.69,"chg":11.03,"v":18348400,"m20":10648.57,"m60":9623.78,"m200":5374.38,"n225":66232.19,"sox":12356.16},{"d":"2026-07-22","c":9116.82,"chg":4.79,"v":20581200,"m20":10495.33,"m60":9682.48,"m200":5409.0,"n225":66115.6,"sox":12410.67},{"d":"2026-07-23","c":9029.4,"chg":-0.96,"v":14206400,"m20":10327.73,"m60":9740.26,"m200":5442.77,"n225":66422.6,"sox":12343.84},{"d":"2026-07-24","c":8677.21,"chg":-3.9,"v":18985200,"m20":10102.93,"m60":9780.47,"m200":5475.03,"n225":64611.15,"sox":11818.88},{"d":"2026-07-27","c":8342.51,"chg":-3.86,"v":14046600,"m20":9920.6,"m60":9814.03,"m200":5505.42,"n225":64931.19,"sox":11554.88},{"d":"2026-07-28","c":7420.84,"chg":-11.05,"v":15770000,"m20":9699.67,"m60":9833.13,"m200":5531.32,"n225":62364.92,"sox":11035.68},{"d":"2026-07-29","c":6728.96,"chg":-9.32,"v":18780400,"m20":9441.28,"m60":9833.05,"m200":5553.82,"n225":61434.19,"sox":10447.49},{"d":"2026-07-30","c":6818.88,"chg":1.34,"v":20004200,"m20":9138.17,"m60":9835.34,"m200":5576.51,"n225":61867.43,"sox":11302.99},{"d":"2026-07-31","c":8317.54,"chg":21.98,"v":2127400,"m20":8969.08,"m60":9837.63,"m200":5606.6,"n225":64362.02,"sox":11311.08},{"d":"2026-08-03","c":7760.54,"chg":-6.7,"v":16211200,"m20":8774.0,"m60":9837.8,"m200":5633.31,"n225":63754.9,"sox":11430.35},{"d":"2026-08-04","c":8157.68,"chg":5.12,"v":20208000,"m20":8647.61,"m60":9843.42,"m200":5662.08,"n225":63957.53,"sox":12179.26},{"d":"2026-08-05","c":10155.89,"chg":24.49,"v":18021800,"m20":8658.48,"m60":9874.89,"m200":5700.52,"n225":66300.44,"sox":12008.88},{"d":"2026-08-06","c":9496.48,"chg":-6.49,"v":25369600,"m20":8656.23,"m60":9891.12,"m200":5735.11,"n225":65683.26,"sox":12048.69},{"d":"2026-08-07","c":9546.43,"chg":0.53,"v":19113400,"m20":8645.99,"m60":9909.03,"m200":5770.44,"n225":65606.71,"sox":12356.79},{"d":"2026-08-10","c":9931.09,"chg":4.03,"v":20107200,"m20":8635.5,"m60":9944.16,"m200":5807.91,"n225":66970.22,"sox":11993.86},{"d":"2026-08-12","c":10230.82,"chg":3.02,"v":15900200,"m20":8680.21,"m60":9984.5,"m200":5846.33,"n225":67524.06,"sox":12399.38},{"d":"2026-08-13","c":10770.34,"chg":5.27,"v":21590200,"m20":8769.63,"m60":10036.45,"m200":5887.16,"n225":68308.59,"sox":12456.0},{"d":"2026-08-14","c":10383.18,"chg":-3.59,"v":18188600,"m20":8805.72,"m60":10079.29,"m200":5926.53,"n225":68713.8,"sox":12417.05},{"d":"2026-08-17","c":10780.33,"chg":3.82,"v":13624000,"m20":8910.01,"m60":10110.14,"m200":5967.71,"n225":69220.25,"sox":12621.0},{"d":"2026-08-18","c":10428.14,"chg":-3.27,"v":14825000,"m20":9039.64,"m60":10123.67,"m200":6007.39,"n225":67460.73,"sox":11992.46},{"d":"2026-08-19","c":9848.66,"chg":-5.56,"v":17401000,"m20":9097.09,"m60":10113.55,"m200":6043.96,"n225":65326.42,"sox":11738.23},{"d":"2026-08-20","c":9566.42,"chg":-2.87,"v":14303800,"m20":9119.57,"m60":10098.44,"m200":6079.74,"n225":66216.79,"sox":11800.02},{"d":"2026-08-21","c":9586.4,"chg":0.21,"v":11452000,"m20":9147.42,"m60":10088.16,"m200":6114.57,"n225":66016.36,"sox":11740.37},{"d":"2026-08-24","c":9389.08,"chg":-2.06,"v":12204600,"m20":9183.01,"m60":10080.29,"m200":6147.99,"n225":65528.09,"sox":11423.17},{"d":"2026-08-25","c":9981.04,"chg":6.3,"v":14205800,"m20":9264.94,"m60":10055.14,"m200":6182.14,"n225":65856.43,"sox":11588.04},{"d":"2026-08-26","c":10031.0,"chg":0.5,"v":12517600,"m20":9395.44,"m60":10040.87,"m200":6215.37,"n225":66262.16,"sox":11611.24},{"d":"2026-08-27","c":10263.29,"chg":2.32,"v":18197400,"m20":9572.16,"m60":10035.95,"m200":6249.74,"n225":66131.98,"sox":11882.17},{"d":"2026-08-28","c":10078.46,"chg":-1.8,"v":12736000,"m20":9735.14,"m60":10021.26,"m200":6281.92,"n225":66405.56,"sox":11469.66},{"d":"2026-08-31","c":10218.33,"chg":1.39,"v":12428400,"m20":9830.18,"m60":10023.76,"m200":6315.11,"n225":66311.93,"sox":11535.05},{"d":"2026-09-01","c":10263.29,"chg":0.44,"v":13148400,"m20":9955.32,"m60":10038.62,"m200":6349.6,"n225":66215.34,"sox":11288.61},{"d":"2026-09-02","c":10093.44,"chg":-1.65,"v":12812400,"m20":10052.11,"m60":10064.8,"m200":6382.79,"n225":64325.64,"sox":11339.25},{"d":"2026-09-03","c":9851.16,"chg":-2.4,"v":17751800,"m20":10036.87,"m60":10074.17,"m200":6416.07,"n225":64214.48,"sox":11352.13},{"d":"2026-09-04","c":10228.32,"chg":3.83,"v":15881200,"m20":10073.46,"m60":10099.77,"m200":6450.96,"n225":65020.94,"sox":11735.26},{"d":"2026-09-07","c":11090.05,"chg":8.42,"v":19039600,"m20":10150.64,"m60":10132.99,"m200":6489.74,"n225":66399.84,"sox":11735.26},{"d":"2026-09-08","c":10395.67,"chg":-6.26,"v":16992000,"m20":10173.87,"m60":10147.19,"m200":6524.63,"n225":65269.33,"sox":11887.87},{"d":"2026-09-09","c":10700.4,"chg":2.93,"v":23194400,"m20":10197.35,"m60":10136.11,"m200":6561.15,"n225":65142.78,"sox":11931.32},{"d":"2026-09-10","c":10330.73,"chg":-3.45,"v":16423200,"m20":10175.37,"m60":10121.42,"m200":6597.27,"n225":65270.95,"sox":11614.17},{"d":"2026-09-11","c":9771.23,"chg":-5.42,"v":16918000,"m20":10144.77,"m60":10084.45,"m200":6629.59,"n225":64011.34,"sox":11824.0},{"d":"2026-09-14","c":9561.42,"chg":-2.15,"v":17224800,"m20":10083.83,"m60":10029.71,"m200":6662.26,"n225":63492.99,"sox":11131.28},{"d":"2026-09-15","c":9548.93,"chg":-0.13,"v":14214000,"m20":10039.87,"m60":9984.37,"m200":6695.5,"n225":63484.1,"sox":11175.55},{"d":"2026-09-16","c":9466.51,"chg":-0.86,"v":13165000,"m20":10020.76,"m60":9922.14,"m200":6727.2,"n225":63923.0,"sox":11246.11},{"d":"2026-09-17","c":9229.22,"chg":-2.51,"v":17326200,"m20":10003.9,"m60":9872.93,"m200":6759.22,"n225":64136.25,"sox":11599.49},{"d":"2026-09-18","c":9768.74,"chg":5.85,"v":19601800,"m20":10013.02,"m60":9829.39,"m200":6793.94,"n225":65018.95,"sox":11921.69},{"d":"2026-09-24","c":11192.46,"chg":14.57,"v":24799400,"m20":10103.18,"m60":9796.38,"m200":6836.31,"n225":65513.99,"sox":12492.54},{"d":"2026-09-25","c":11662.04,"chg":4.2,"v":22917000,"m20":10187.23,"m60":9790.92,"m200":6880.35,"n225":66364.2,"sox":12668.93},{"d":"2026-09-28","c":11145.0,"chg":-4.43,"v":17080800,"m20":10242.93,"m60":9779.35,"m200":6921.26,"n225":65877.62,"sox":12465.24},{"d":"2026-09-29","c":11020.0,"chg":-1.12,"v":7653400,"m20":10280.77,"m60":9764.74,"m200":6962.25,"n225":65481.27,"sox":12629.16},{"d":"2026-09-30","c":11030.0,"chg":0.09,"v":9789200,"m20":10328.35,"m60":9733.89,"m200":7003.48,"n225":66753.72,"sox":12628.62},{"d":"2026-10-01","c":11995.0,"chg":8.75,"v":12659600,"m20":10417.18,"m60":9738.81,"m200":7048.74,"n225":68956.72,"sox":12829.0},{"d":"2026-10-02","c":12100.0,"chg":0.88,"v":11475100,"m20":10509.02,"m60":9746.11,"m200":7094.41,"n225":68309.46,"sox":13136.67},{"d":"2026-10-05","c":12265.0,"chg":1.36,"v":13985600,"m20":10617.59,"m60":9772.44,"m200":7139.9,"n225":69946.86,"sox":13172.74},{"d":"2026-10-06","c":12400.0,"chg":1.1,"v":10134700,"m20":10745.04,"m60":9813.46,"m200":7186.02,"n225":70683.98,"sox":13217.82},{"d":"2026-10-07","c":12270.0,"chg":-1.05,"v":8910700,"m20":10847.12,"m60":9858.94,"m200":7231.25,"n225":70035.71,"sox":13066.15},{"d":"2026-10-08","c":11810.0,"chg":-3.75,"v":7987100,"m20":10883.12,"m60":9893.25,"m200":7274.58,"n225":69042.11,"sox":12623.71},{"d":"2026-10-09","c":11515.0,"chg":-2.5,"v":8981500,"m20":10939.08,"m60":9916.15,"m200":7316.35,"n225":69030.92,"sox":12572.42},{"d":"2026-10-13","c":10620.0,"chg":-7.77,"v":11158600,"m20":10935.06,"m60":9937.54,"m200":7353.55,"n225":67777.52,"sox":12208.79},{"d":"2026-10-14","c":10495.0,"chg":-1.18,"v":7190500,"m20":10943.28,"m60":9962.76,"m200":7391.2,"n225":67744.29,"sox":11684.38},{"d":"2026-10-15","c":9213.0,"chg":-12.22,"v":24276900,"m20":10915.37,"m60":9955.29,"m200":7423.08,"n225":64425.95,"sox":11581.21},{"d":"2026-10-16","c":9764.0,"chg":5.98,"v":20467300,"m20":10925.5,"m60":9973.11,"m200":7457.37,"n225":65324.29,"sox":11137.29},{"d":"2026-10-19","c":9506.0,"chg":-2.64,"v":13295400,"m20":10923.35,"m60":10000.95,"m200":7490.99,"n225":64916.7,"sox":11316.34},{"d":"2026-10-20","c":9167.0,"chg":-3.57,"v":12781600,"m20":10908.37,"m60":10008.74,"m200":7522.3,"n225":64075.42,"sox":11283.81},{"d":"2026-10-21","c":9500.0,"chg":3.63,"v":17906400,"m20":10921.91,"m60":10015.13,"m200":7554.53,"n225":64621.24,"sox":11505.56},{"d":"2026-10-22","c":8598.0,"chg":-9.49,"v":16677100,"m20":10863.38,"m60":10007.94,"m200":7581.85,"n225":62907.84,"sox":10731.98},{"d":"2026-10-23","c":8512.0,"chg":-1.0,"v":16619900,"m20":10729.35,"m60":10005.18,"m200":7607.86,"n225":62693.16,"sox":10779.46},{"d":"2026-10-26","c":8248.0,"chg":-3.1,"v":10225000,"m20":10558.65,"m60":10003.61,"m200":7632.98,"n225":62189.65,"sox":11083.47},{"d":"2026-10-27","c":8952.0,"chg":8.54,"v":22104400,"m20":10449.0,"m60":10029.13,"m200":7661.23,"n225":63268.37,"sox":11482.5},{"d":"2026-10-28","c":9663.0,"chg":7.94,"v":18171000,"m20":10381.15,"m60":10078.03,"m200":7693.03,"n225":63954.19,"sox":11684.0},{"d":"2026-10-29","c":9859.0,"chg":2.03,"v":31871000,"m20":10322.6,"m60":10128.7,"m200":7725.54,"n225":64659.47,"sox":11518.2},{"d":"2026-10-30","c":8359.0,"chg":-15.21,"v":10712200,"m20":10140.8,"m60":10129.39,"m200":7749.49,"n225":63290.11,"sox":10688.8},{"d":"2026-11-02","c":8045.0,"chg":-3.76,"v":29470900,"m20":9938.05,"m60":10134.13,"m200":7772.23,"n225":63081.86,"sox":10328.33},{"d":"2026-11-04","c":8037.0,"chg":-0.1,"v":31725900,"m20":9726.65,"m60":10132.12,"m200":7794.41,"n225":62188.63,"sox":10268.65},{"d":"2026-11-05","c":6726.0,"chg":-16.31,"v":39582400,"m20":9442.95,"m60":10074.95,"m200":7810.96,"n225":61077.9,"sox":9011.14},{"d":"2026-11-06","c":6147.0,"chg":-8.61,"v":33174400,"m20":9136.8,"m60":10019.13,"m200":7824.96,"n225":57434.77,"sox":9390.25},{"d":"2026-11-09","c":5932.0,"chg":-3.5,"v":20871300,"m20":8842.9,"m60":9958.89,"m200":7836.49,"n225":58775.5,"sox":10033.93},{"d":"2026-11-10","c":6418.0,"chg":8.19,"v":17164800,"m20":8588.05,"m60":9900.34,"m200":7850.04,"n225":60459.58,"sox":9998.33},{"d":"2026-11-11","c":6920.0,"chg":7.82,"v":24380000,"m20":8403.05,"m60":9845.15,"m200":7865.99,"n225":61248.59,"sox":10564.11},{"d":"2026-11-12","c":6344.0,"chg":-8.32,"v":31453900,"m20":8195.5,"m60":9771.38,"m200":7878.17,"n225":60819.36,"sox":10506.67},{"d":"2026-11-13","c":6087.0,"chg":-4.05,"v":24641500,"m20":8039.2,"m60":9699.78,"m200":7889.08,"n225":61142.35,"sox":10146.32},{"d":"2026-11-16","c":5588.0,"chg":-8.2,"v":22721300,"m20":7830.4,"m60":9613.24,"m200":7897.25,"n225":59662.02,"sox":9610.65},{"d":"2026-11-17","c":5228.0,"chg":-6.44,"v":30252500,"m20":7616.5,"m60":9526.57,"m200":7902.65,"n225":58860.43,"sox":9642.88},{"d":"2026-11-18","c":5298.0,"chg":1.34,"v":28463900,"m20":7423.05,"m60":9450.73,"m200":7907.83,"n225":59024.28,"sox":9652.8},{"d":"2026-11-19","c":5260.0,"chg":-0.72,"v":25694400,"m20":7211.05,"m60":9378.95,"m200":7913.48,"n225":59444.21,"sox":9419.72},{"d":"2026-11-20","c":4672.0,"chg":-11.18,"v":28127600,"m20":7014.75,"m60":9297.05,"m200":7917.09,"n225":56436.65,"sox":8408.59},{"d":"2026-11-24","c":5372.0,"chg":14.98,"v":2094700,"m20":6857.75,"m60":9230.1,"m200":7924.01,"n225":58644.63,"sox":8832.5},{"d":"2026-11-25","c":4512.0,"chg":-16.01,"v":29425700,"m20":6670.95,"m60":9138.94,"m200":7926.0,"n225":57011.62,"sox":8774.86},{"d":"2026-11-26","c":4668.0,"chg":3.46,"v":36864200,"m20":6456.75,"m60":9049.56,"m200":7928.75,"n225":57499.16,"sox":8774.86},{"d":"2026-11-27","c":5120.0,"chg":9.68,"v":25996300,"m20":6229.6,"m60":8963.84,"m200":7933.83,"n225":58711.11,"sox":9186.71},{"d":"2026-11-30","c":5600.0,"chg":9.38,"v":31611300,"m20":6016.65,"m60":8889.2,"m200":7942.56,"n225":60070.75,"sox":9438.71},{"d":"2026-12-01","c":5908.0,"chg":5.5,"v":41185900,"m20":5894.1,"m60":8817.36,"m200":7951.18,"n225":60355.85,"sox":9883.19},{"d":"2026-12-02","c":6087.0,"chg":3.03,"v":49837900,"m20":5796.2,"m60":8747.76,"m200":7963.66,"n225":60632.73,"sox":9626.8},{"d":"2026-12-03","c":6537.0,"chg":7.39,"v":44219500,"m20":5721.2,"m60":8688.48,"m200":7978.61,"n225":61609.9,"sox":10002.29},{"d":"2026-12-04","c":6052.0,"chg":-7.42,"v":54561700,"m20":5687.5,"m60":8625.16,"m200":7991.2,"n225":59944.73,"sox":9362.48},{"d":"2026-12-07","c":5805.0,"chg":-4.08,"v":35174800,"m20":5670.4,"m60":8551.44,"m200":8000.8,"n225":59623.36,"sox":8991.85},{"d":"2026-12-08","c":5917.0,"chg":1.93,"v":31914000,"m20":5669.65,"m60":8465.22,"m200":8010.64,"n225":60012.33,"sox":8933.82},{"d":"2026-12-09","c":5728.0,"chg":-3.19,"v":25435500,"m20":5635.15,"m60":8387.43,"m200":8018.08,"n225":59354.99,"sox":9228.14},{"d":"2026-12-10","c":5874.0,"chg":2.55,"v":28920000,"m20":5582.85,"m60":8306.99,"m200":8025.91,"n225":59814.04,"sox":8794.95},{"d":"2026-12-11","c":5379.0,"chg":-8.43,"v":28924100,"m20":5534.6,"m60":8224.46,"m200":8030.91,"n225":57564.61,"sox":9167.84},{"d":"2026-12-14","c":5675.0,"chg":5.5,"v":24586500,"m20":5514.0,"m60":8156.19,"m200":8036.98,"n225":58683.56,"sox":8886.08},{"d":"2026-12-15","c":5590.0,"chg":-1.5,"v":25558800,"m20":5514.1,"m60":8090.0,"m200":8041.66,"n225":58198.21,"sox":8840.19},{"d":"2026-12-16","c":5382.0,"chg":-3.72,"v":33719100,"m20":5521.8,"m60":8020.55,"m200":8044.54,"n225":58033.11,"sox":9369.93},{"d":"2026-12-17","c":5935.0,"chg":10.27,"v":25866300,"m20":5553.65,"m60":7961.69,"m200":8051.39,"n225":59765.96,"sox":10180.03},{"d":"2026-12-18","c":6027.0,"chg":1.55,"v":31698300,"m20":5592.0,"m60":7908.32,"m200":8056.88,"n225":60482.35,"sox":10194.41},{"d":"2026-12-21","c":5950.0,"chg":-1.28,"v":22304700,"m20":5655.9,"m60":7844.68,"m200":8062.56,"n225":61438.76,"sox":10125.62},{"d":"2026-12-22","c":5636.0,"chg":-5.28,"v":22095200,"m20":5669.1,"m60":7752.07,"m200":8067.56,"n225":61013.6,"sox":9662.64},{"d":"2026-12-23","c":5533.0,"chg":-1.83,"v":21647700,"m20":5720.15,"m60":7649.92,"m200":8071.45,"n225":60196.63,"sox":9831.27},{"d":"2026-12-24","c":5624.0,"chg":1.64,"v":23333100,"m20":5767.95,"m60":7557.9,"m200":8076.21,"n225":60615.39,"sox":9743.25},{"d":"2026-12-25","c":5492.0,"chg":-2.35,"v":12466400,"m20":5786.55,"m60":7465.77,"m200":8082.18,"n225":60299.71,"sox":9743.25}]};
+const CURRENT_MCAP_B = 3148.7448;
+const IMPLIED_SHARES_M = 573.3330;
+const FY26_REV_100M = 5650.00;
+const FY26_OP_100M = 1330.00;
 
-  const npSlider = document.getElementById("npSlider");
-  const peSlider = document.getElementById("peSlider");
-  const deprSlider = document.getElementById("deprSlider");
+// ================= 简洁 / 详细 一键切换 =================
+function setMode(mode) {
+  document.body.setAttribute("data-mode", mode);
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.setMode === mode);
+  });
+  try { localStorage.setItem("ibiden_view_mode", mode); } catch (e) {}
+  // 切换后重新测量画布尺寸
+  setTimeout(renderChart, 20);
+}
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => setMode(btn.dataset.setMode));
+});
+const quickExpandBtn = document.getElementById("quickExpandBtn");
+if (quickExpandBtn) {
+  quickExpandBtn.addEventListener("click", () => {
+    setMode("detailed");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+try {
+  const saved = localStorage.getItem("ibiden_view_mode");
+  if (saved === "detailed" || saved === "simple") setMode(saved);
+} catch (e) {}
 
-  function updateSim() {
-    const baseNp100m = parseFloat(npSlider.value);
-    const pe = parseFloat(peSlider.value);
-    const depr100m = parseFloat(deprSlider.value);
+// 多股票扩展抽屉
+document.getElementById("addStockBtn").addEventListener("click", () => {
+  document.getElementById("addStockDrawer").classList.toggle("open");
+});
 
-    // 简算：新增折旧对净利润的税后影响（假设有效税率 30%）
-    const adjNp100m = Math.max(100, baseNp100m - depr100m * 0.7);
-    const mcapT = (adjNp100m / 10.0) * pe / 1000.0; // 万亿日元
-    const targetPrice = (mcapT * 1000000.0) / IMPLIED_SHARES_M;
-    const chgPct = (mcapT * 1000.0 / CURRENT_MCAP_B - 1.0) * 100.0;
-    const adjOpm = ((FY26_OP_100M - depr100m) / FY26_REV_100M) * 100.0;
+// ================= 专业金融交互主图（Canvas） =================
+let chartMode = "relative"; // "relative" | "price"
+let chartRange = 252;
+let hoverIdx = -1;
 
-    document.getElementById("npDisplay").textContent = baseNp100m.toFixed(0) + " 亿";
-    document.getElementById("peDisplay").textContent = pe.toFixed(0) + "x";
-    document.getElementById("deprDisplay").textContent = "+" + depr100m.toFixed(0) + " 亿";
+const canvas = document.getElementById("marketChart");
+const tooltip = document.getElementById("chartTooltip");
+const legendEl = document.getElementById("chartLegend");
+const maControls = document.getElementById("maControls");
+const chartHeading = document.getElementById("chartHeading");
 
-    document.getElementById("mcapOut").textContent = "¥" + mcapT.toFixed(2) + " 万亿";
-    document.getElementById("priceOut").textContent = "¥" + Math.round(targetPrice).toLocaleString();
-    const chgEl = document.getElementById("chgOut");
-    chgEl.textContent = (chgPct >= 0 ? "+" : "") + chgPct.toFixed(1) + "%";
-    chgEl.style.color = chgPct >= 0 ? "#059669" : "#DC2626";
+function getSlicedSeries() {
+  const all = CHART_DATA.series || [];
+  if (!all.length) return [];
+  if (chartRange >= all.length) return all;
+  return all.slice(all.length - chartRange);
+}
 
-    const opmEl = document.getElementById("opmOut");
-    opmEl.textContent = adjOpm.toFixed(1) + "%";
-    opmEl.style.color = adjOpm < 16 ? "#DC2626" : (adjOpm < 20 ? "#B45309" : "#0F2942");
+function renderChart() {
+  const rows = getSlicedSeries();
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.max(300, Math.floor(rect.width));
+  const H = Math.max(240, Math.floor(rect.height));
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
 
-    const box = document.getElementById("adviceBox");
-    const txt = document.getElementById("adviceText");
-    const badge = document.getElementById("adviceBadge");
-    if (pe < 30) {
-      box.style.background = "#DCFCE7";
-      txt.textContent = "当前倍数处于低估值防御区间（<30x），赔率较高";
-      badge.className = "badge badge-green";
-      badge.textContent = "左侧关注";
-    } else if (pe <= 39) {
-      box.style.background = "#DBEAFE";
-      txt.textContent = "当前倍数处于中性成长区间（30x–39x），重点看业绩兑现";
-      badge.className = "badge badge-blue";
-      badge.textContent = "合理持有 / 跟踪";
-    } else {
-      box.style.background = "#FEF3C7";
-      txt.textContent = "当前倍数处于高情绪溢价区间（40x+），注意回撤波动";
-      badge.className = "badge badge-amber";
-      badge.textContent = "审慎止盈";
+  if (rows.length < 2) {
+    ctx.fillStyle = "#64748B";
+    ctx.font = "13px Microsoft YaHei, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("暂无日线行情数据（离线参考模式）", W / 2, H / 2);
+    legendEl.innerHTML = "<span>离线参考模式：联网运行 scripts/fetch_market_data.py 后自动显示 4062.T / 日经225 / 费城半导体 对比曲线。</span>";
+    return;
+  }
+
+  const padL = 62, padR = 18, padT = 20, padB = 26;
+  const plotW = W - padL - padR;
+  const volH = chartMode === "price" ? 56 : 0;
+  const gap = chartMode === "price" ? 10 : 0;
+  const plotH = H - padT - padB - volH - gap;
+
+  const xOf = (i) => padL + (i / (rows.length - 1)) * plotW;
+
+  // 绘制拆股竖线
+  const splits = CHART_DATA.splits || [];
+  splits.forEach(sp => {
+    const idx = rows.findIndex(r => r.d >= sp.date);
+    if (idx > 0 && idx < rows.length - 1) {
+      const sx = xOf(idx);
+      ctx.save();
+      ctx.strokeStyle = "#F59E0B";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(sx, padT);
+      ctx.lineTo(sx, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#B45309";
+      ctx.font = "bold 10px Microsoft YaHei, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("拆股 " + sp.ratio, sx, padT - 6);
+      ctx.restore();
+    }
+  });
+
+  let yOf;
+  if (chartMode === "relative") {
+    chartHeading.textContent = "相对强弱对比：4062.T vs 日经 225 (^N225) vs 费城半导体 (^SOX)（区间首日归零 %）";
+    maControls.style.display = "none";
+
+    const bStock = rows[0].c;
+    const bN225 = rows.find(r => r.n225 != null)?.n225 ?? null;
+    const bSox = rows.find(r => r.sox != null)?.sox ?? null;
+
+    const sRel = rows.map(r => (r.c / bStock - 1) * 100);
+    const nRel = rows.map(r => (bN225 && r.n225 != null) ? (r.n225 / bN225 - 1) * 100 : null);
+    const xRel = rows.map(r => (bSox && r.sox != null) ? (r.sox / bSox - 1) * 100 : null);
+
+    let vals = [...sRel];
+    nRel.forEach(v => { if (v != null) vals.push(v); });
+    xRel.forEach(v => { if (v != null) vals.push(v); });
+    vals.push(0);
+    let minV = Math.min(...vals), maxV = Math.max(...vals);
+    const margin = Math.max((maxV - minV) * 0.08, 2);
+    minV -= margin; maxV += margin;
+    const span = maxV - minV;
+    yOf = (v) => padT + (1 - (v - minV) / span) * plotH;
+
+    // 网格
+    ctx.font = "10.5px Microsoft YaHei, sans-serif";
+    ctx.textAlign = "right";
+    for (let k = 0; k <= 4; k++) {
+      const gv = minV + (span * k / 4);
+      const gy = yOf(gv);
+      ctx.strokeStyle = "#E2E8F0";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#64748B";
+      ctx.fillText((gv >= 0 ? "+" : "") + gv.toFixed(0) + "%", padL - 8, gy + 3.5);
+    }
+    // 0% 基准实线
+    const y0 = yOf(0);
+    ctx.strokeStyle = "#94A3B8";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
+
+    const drawLine = (arr, color, width, dash=[]) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      let started = false;
+      arr.forEach((v, i) => {
+        if (v == null) return;
+        const x = xOf(i), y = yOf(v);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawLine(nRel, "#64748B", 1.7, [5, 3]);
+    drawLine(xRel, "#D97706", 1.8);
+    drawLine(sRel, "#0F2942", 2.3);
+
+    const lastS = sRel[sRel.length - 1];
+    const lastN = nRel.filter(v => v != null).slice(-1)[0];
+    const lastX = xRel.filter(v => v != null).slice(-1)[0];
+    const alphaN = lastN != null ? lastS - lastN : null;
+    legendEl.innerHTML =
+      `<span><span class="swatch" style="background:#0F2942;height:3.5px;"></span> <strong>4062.T</strong>: <strong>${lastS>=0?'+':''}${lastS.toFixed(1)}%</strong></span>` +
+      (lastN != null ? `<span><span class="swatch" style="background:#64748B;"></span> 日经225 (^N225): <strong>${lastN>=0?'+':''}${lastN.toFixed(1)}%</strong></span>` : "") +
+      (lastX != null ? `<span><span class="swatch" style="background:#D97706;"></span> 费城半导体 (^SOX): <strong>${lastX>=0?'+':''}${lastX.toFixed(1)}%</strong></span>` : "") +
+      (alphaN != null ? `<span style="color:#0F2942;">区间相对日经超额 Alpha: <strong>${alphaN>=0?'+':''}${alphaN.toFixed(1)}%</strong></span>` : "");
+
+    // 悬停十字线
+    if (hoverIdx >= 0 && hoverIdx < rows.length) {
+      const hx = xOf(hoverIdx);
+      const hy = yOf(sRel[hoverIdx]);
+      ctx.strokeStyle = "rgba(15,41,66,0.45)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#0F2942";
+      ctx.beginPath(); ctx.arc(hx, hy, 4, 0, Math.PI * 2); ctx.fill();
+
+      const r = rows[hoverIdx];
+      const vS = sRel[hoverIdx];
+      const vN = nRel[hoverIdx];
+      const vX = xRel[hoverIdx];
+      tooltip.style.display = "block";
+      tooltip.innerHTML =
+        `<div class="tt-date">${r.d}</div>` +
+        `<div class="tt-row"><span>4062.T 股价:</span><strong>¥${r.c.toLocaleString()} (${r.chg>=0?'+':''}${r.chg.toFixed(2)}%)</strong></div>` +
+        `<div class="tt-row"><span>4062 区间累计:</span><strong style="color:#93C5FD;">${vS>=0?'+':''}${vS.toFixed(1)}%</strong></div>` +
+        (vN != null ? `<div class="tt-row"><span>日经225 累计:</span><span>${vN>=0?'+':''}${vN.toFixed(1)}%</span></div>` : "") +
+        (vX != null ? `<div class="tt-row"><span>SOX 累计:</span><span style="color:#FCD34D;">${vX>=0?'+':''}${vX.toFixed(1)}%</span></div>` : "") +
+        (vN != null ? `<div class="tt-row"><span>vs 日经超额:</span><span>${(vS-vN)>=0?'+':''}${(vS-vN).toFixed(1)}%</span></div>` : "");
+      const ttW = tooltip.offsetWidth || 205;
+      tooltip.style.left = (hx + 14 + ttW > W ? Math.max(8, hx - ttW - 14) : hx + 14) + "px";
+      tooltip.style.top = Math.max(10, hy - 35) + "px";
+    }
+  } else {
+    chartHeading.textContent = "4062.T 前复权股价、均线（MA20/60/200）与成交量副图";
+    maControls.style.display = "inline-flex";
+
+    const show20 = document.getElementById("chkMa20").checked;
+    const show60 = document.getElementById("chkMa60").checked;
+    const show200 = document.getElementById("chkMa200").checked;
+
+    let vals = rows.map(r => r.c);
+    if (show20) rows.forEach(r => { if (r.m20 != null) vals.push(r.m20); });
+    if (show60) rows.forEach(r => { if (r.m60 != null) vals.push(r.m60); });
+    if (show200) rows.forEach(r => { if (r.m200 != null) vals.push(r.m200); });
+    let minV = Math.min(...vals), maxV = Math.max(...vals);
+    const margin = Math.max((maxV - minV) * 0.08, 10);
+    minV -= margin; maxV += margin;
+    const span = maxV - minV;
+    yOf = (v) => padT + (1 - (v - minV) / span) * plotH;
+
+    // 价格网格
+    ctx.font = "10.5px Microsoft YaHei, sans-serif";
+    ctx.textAlign = "right";
+    for (let k = 0; k <= 4; k++) {
+      const gv = minV + (span * k / 4);
+      const gy = yOf(gv);
+      ctx.strokeStyle = "#E2E8F0";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#64748B";
+      ctx.fillText("¥" + Math.round(gv).toLocaleString(), padL - 8, gy + 3.5);
+    }
+
+    // 价格面积图
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), padT + plotH);
+    rows.forEach((r, i) => ctx.lineTo(xOf(i), yOf(r.c)));
+    ctx.lineTo(xOf(rows.length - 1), padT + plotH);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, "rgba(30, 96, 145, 0.22)");
+    grad.addColorStop(1, "rgba(30, 96, 145, 0.01)");
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    const drawMA = (key, color, width) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      let started = false;
+      rows.forEach((r, i) => {
+        const v = r[key];
+        if (v == null) return;
+        if (!started) { ctx.moveTo(xOf(i), yOf(v)); started = true; } else ctx.lineTo(xOf(i), yOf(v));
+      });
+      ctx.stroke();
+    };
+    if (show200) drawMA("m200", "#7C3AED", 1.4);
+    if (show60) drawMA("m60", "#0EA5E9", 1.4);
+    if (show20) drawMA("m20", "#D97706", 1.4);
+    drawMA("c", "#0F2942", 2.1);
+
+    // 成交量副图
+    const volTop = padT + plotH + gap;
+    const maxVol = Math.max(...rows.map(r => r.v || 0), 1);
+    const barW = Math.max(1.2, (plotW / rows.length) * 0.72);
+    rows.forEach((r, i) => {
+      const bh = ((r.v || 0) / maxVol) * volH;
+      ctx.fillStyle = r.chg >= 0 ? "rgba(5,150,105,0.45)" : "rgba(220,38,38,0.45)";
+      ctx.fillRect(xOf(i) - barW / 2, volTop + volH - bh, barW, bh);
+    });
+
+    const last = rows[rows.length - 1];
+    legendEl.innerHTML =
+      `<span><span class="swatch" style="background:#0F2942;"></span> 收盘: <strong>¥${last.c.toLocaleString()}</strong></span>` +
+      (last.m20 ? `<span><span class="swatch" style="background:#D97706;"></span> MA20: ¥${last.m20.toLocaleString()}</span>` : "") +
+      (last.m60 ? `<span><span class="swatch" style="background:#0EA5E9;"></span> MA60: ¥${last.m60.toLocaleString()}</span>` : "") +
+      (last.m200 ? `<span><span class="swatch" style="background:#7C3AED;"></span> MA200: ¥${last.m200.toLocaleString()}</span>` : "") +
+      `<span>成交量: ${(last.v/1e6).toFixed(2)}M 股</span>`;
+
+    if (hoverIdx >= 0 && hoverIdx < rows.length) {
+      const hx = xOf(hoverIdx);
+      const hy = yOf(rows[hoverIdx].c);
+      ctx.strokeStyle = "rgba(15,41,66,0.45)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, H - padB); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#D97706";
+      ctx.beginPath(); ctx.arc(hx, hy, 4, 0, Math.PI * 2); ctx.fill();
+
+      const r = rows[hoverIdx];
+      tooltip.style.display = "block";
+      tooltip.innerHTML =
+        `<div class="tt-date">${r.d}</div>` +
+        `<div class="tt-row"><span>前复权收盘:</span><strong>¥${r.c.toLocaleString()}</strong></div>` +
+        `<div class="tt-row"><span>日涨跌幅:</span><span>${r.chg>=0?'+':''}${r.chg.toFixed(2)}%</span></div>` +
+        (r.m20 ? `<div class="tt-row"><span>MA20 / MA60:</span><span>¥${r.m20.toLocaleString()} / ${r.m60 ? '¥'+r.m60.toLocaleString() : '—'}</span></div>` : "") +
+        (r.m200 ? `<div class="tt-row"><span>MA200:</span><span>¥${r.m200.toLocaleString()}</span></div>` : "") +
+        `<div class="tt-row"><span>成交量:</span><span>${(r.v/1e6).toFixed(2)}M 股</span></div>`;
+      const ttW = tooltip.offsetWidth || 205;
+      tooltip.style.left = (hx + 14 + ttW > W ? Math.max(8, hx - ttW - 14) : hx + 14) + "px";
+      tooltip.style.top = Math.max(10, hy - 35) + "px";
     }
   }
 
-  npSlider.addEventListener("input", updateSim);
-  peSlider.addEventListener("input", updateSim);
-  deprSlider.addEventListener("input", updateSim);
-  updateSim();
+  // X 轴日期标签
+  ctx.fillStyle = "#64748B";
+  ctx.font = "10.5px Microsoft YaHei, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(rows[0].d, padL, H - 8);
+  ctx.textAlign = "center";
+  ctx.fillText(rows[Math.floor(rows.length / 2)].d, padL + plotW / 2, H - 8);
+  ctx.textAlign = "right";
+  ctx.fillText(rows[rows.length - 1].d, W - padR, H - 8);
+}
+
+canvas.addEventListener("mousemove", e => {
+  const rows = getSlicedSeries();
+  if (rows.length < 2) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const padL = 62, padR = 18;
+  const plotW = rect.width - padL - padR;
+  const frac = Math.min(1, Math.max(0, (mx - padL) / plotW));
+  hoverIdx = Math.round(frac * (rows.length - 1));
+  renderChart();
+});
+canvas.addEventListener("mouseleave", () => {
+  hoverIdx = -1;
+  tooltip.style.display = "none";
+  renderChart();
+});
+
+document.querySelectorAll("#chartModeGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#chartModeGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    chartMode = btn.dataset.cmode;
+    hoverIdx = -1; tooltip.style.display = "none";
+    renderChart();
+  });
+});
+document.querySelectorAll("#rangeGroup .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#rangeGroup .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    chartRange = parseInt(btn.dataset.range, 10);
+    hoverIdx = -1; tooltip.style.display = "none";
+    renderChart();
+  });
+});
+["chkMa20", "chkMa60", "chkMa200"].forEach(id => {
+  document.getElementById(id).addEventListener("change", renderChart);
+});
+window.addEventListener("resize", renderChart);
+renderChart();
+
+// ================= 估值与折旧模拟器 =================
+const npSlider = document.getElementById("npSlider");
+const peSlider = document.getElementById("peSlider");
+const deprSlider = document.getElementById("deprSlider");
+
+function updateSim() {
+  const baseNp100m = parseFloat(npSlider.value);
+  const pe = parseFloat(peSlider.value);
+  const depr100m = parseFloat(deprSlider.value);
+
+  const adjNp100m = Math.max(100, baseNp100m - depr100m * 0.7);
+  const mcapT = (adjNp100m / 10.0) * pe / 1000.0;
+  const targetPrice = (mcapT * 1000000.0) / IMPLIED_SHARES_M;
+  const chgPct = (mcapT * 1000.0 / CURRENT_MCAP_B - 1.0) * 100.0;
+  const adjOpm = ((FY26_OP_100M - depr100m) / FY26_REV_100M) * 100.0;
+
+  document.getElementById("npDisplay").textContent = baseNp100m.toFixed(0) + " 亿";
+  document.getElementById("peDisplay").textContent = pe.toFixed(0) + "x";
+  document.getElementById("deprDisplay").textContent = "+" + depr100m.toFixed(0) + " 亿";
+  document.getElementById("mcapOut").textContent = "¥" + mcapT.toFixed(2) + " 万亿";
+  document.getElementById("priceOut").textContent = "¥" + Math.round(targetPrice).toLocaleString();
+  const chgEl = document.getElementById("chgOut");
+  chgEl.textContent = (chgPct >= 0 ? "+" : "") + chgPct.toFixed(1) + "%";
+  chgEl.style.color = chgPct >= 0 ? "#059669" : "#DC2626";
+  const opmEl = document.getElementById("opmOut");
+  opmEl.textContent = adjOpm.toFixed(1) + "%";
+  opmEl.style.color = adjOpm < 16 ? "#DC2626" : (adjOpm < 20 ? "#B45309" : "#0F2942");
+
+  const box = document.getElementById("adviceBox");
+  const txt = document.getElementById("adviceText");
+  const badge = document.getElementById("adviceBadge");
+  if (pe < 30) {
+    box.style.background = "#DCFCE7";
+    txt.textContent = "估值处于低防御区间（<30x），安全边际与赔率较高";
+    badge.className = "badge badge-green";
+    badge.textContent = "左侧关注";
+  } else if (pe <= 39) {
+    box.style.background = "#DBEAFE";
+    txt.textContent = "估值处于中性成长区间（30x–39x），重点看业绩兑现";
+    badge.className = "badge badge-blue";
+    badge.textContent = "合理持有 / 跟踪";
+  } else {
+    box.style.background = "#FEF3C7";
+    txt.textContent = "估值处于高情绪溢价区间（40x+），注意回撤与折旧风险";
+    badge.className = "badge badge-amber";
+    badge.textContent = "审慎止盈";
+  }
+}
+npSlider.addEventListener("input", updateSim);
+peSlider.addEventListener("input", updateSim);
+deprSlider.addEventListener("input", updateSim);
+updateSim();
 </script>
 </body>
 </html>

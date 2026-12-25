@@ -1,13 +1,13 @@
 {
   "ticker": "4062.T",
   "source": "yahoo_finance_v8",
-  "source_note": "实时拉取自 Yahoo Finance v8 Chart API（含 adjclose 前复权价与拆股事件）",
-  "fetched_at": "2026-12-25T04:37:50+00:00",
+  "source_note": "实时拉取自 Yahoo Finance v8 Chart API（含 adjclose 前复权价、拆股事件及 ^N225 / ^SOX 基准）",
+  "fetched_at": "2026-12-25T14:06:43+09:00",
   "currency": "JPY",
   "exchange_name": "JPX",
   "latest_date": "2026-12-25",
-  "latest_close": 5463.0,
-  "latest_adj_close": 5463.0,
+  "latest_close": 5492.0,
+  "latest_adj_close": 5492.0,
   "high_52w_adj": 13200.66,
   "low_52w_adj": 2781.2,
   "rows_count": 486,
@@ -24,5 +24,25 @@
       "numerator": 2.0,
       "denominator": 1.0
     }
-  ]
+  ],
+  "benchmarks_loaded": [
+    "^N225",
+    "^SOX"
+  ],
+  "metrics_1y": {
+    "window_days": 252,
+    "return_1y_pct": 72.7,
+    "n225_return_1y_pct": 18.61,
+    "sox_return_1y_pct": 38.52,
+    "alpha_vs_n225_pct": 54.09,
+    "alpha_vs_sox_pct": 34.18,
+    "beta_vs_n225": 2.6,
+    "corr_vs_sox": 0.42,
+    "max_drawdown_1y_pct": -65.82,
+    "volatility_1y_pct": 102.42,
+    "latest_ma20": 5786.55,
+    "latest_ma60": 7465.77,
+    "latest_ma200": 8082.18,
+    "latest_day_chg_pct": -2.35
+  }
 }
