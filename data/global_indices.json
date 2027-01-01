@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-31T15:12:30+00:00",
+  "fetched_at": "2027-01-01T15:43:31+00:00",
   "indices": [
     {
       "ticker": "^N225",
@@ -12,25 +12,25 @@
     {
       "ticker": "^SOX",
       "short_name": "费城半导体",
-      "price": 9437.67,
-      "day_chg_pct": -0.57,
-      "return_1y_pct": 33.24,
+      "price": 9339.92,
+      "day_chg_pct": -1.6,
+      "return_1y_pct": 31.86,
       "date": "2026-12-31"
     },
     {
       "ticker": "^GSPC",
       "short_name": "标普500",
-      "price": 7298.71,
-      "day_chg_pct": -0.45,
-      "return_1y_pct": 6.62,
+      "price": 7265.61,
+      "day_chg_pct": -0.9,
+      "return_1y_pct": 6.14,
       "date": "2026-12-31"
     },
     {
       "ticker": "^IXIC",
       "short_name": "纳斯达克",
-      "price": 24591.57,
-      "day_chg_pct": -0.56,
-      "return_1y_pct": 5.81,
+      "price": 24493.17,
+      "day_chg_pct": -0.96,
+      "return_1y_pct": 5.38,
       "date": "2026-12-31"
     },
     {
